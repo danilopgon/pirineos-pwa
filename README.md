@@ -2,11 +2,14 @@
 
 Guías de viaje offline-first, sin backend y sin cuentas. Hoy lleva dos viajes:
 
-- **Pirineos sin bus** (`?trip=pirineos-2026`, y la URL sin parámetro): cinco
-  días con base en Benasque.
-- **Jerte con Circe** (`?trip=jerte-2026`): puente del 4 al 8 de diciembre.
+- **Pirineos sin bus** (`?trip=pirineos-2026`): cinco días con base en Benasque.
+- **Jerte con Circe** (`?trip=jerte-2026`): puente del 4 al 8 de diciembre, con
+  base en Los Chozos (N-110, km 368).
 
-Un `?trip=` desconocido también cae en Pirineos.
+Sin `?trip=` (URL antigua, icono instalado) o con uno desconocido se abre el
+viaje más próximo a la fecha del dispositivo: el que está en curso o, si no hay,
+el de menor distancia en días a su `period`. Pirineos usa agosto entero porque
+la guía no fija días exactos.
 
 ## Desarrollo
 
@@ -47,6 +50,10 @@ son comunes. Las etiquetas de interfaz están en `src/data/labels.ts`.
   avisos para el perro en correa, sin verificar y puede complicarse.
 - Los pines de inicio de ruta del Jerte salen del primer punto del GPX oficial
   o de coordenadas publicadas. Donde no había, no hay pin.
+- Con `base`, cada ficha lleva `fromBase` (a pie / en coche / por confirmar) y
+  el catálogo va ordenado por cercanía. Los tiempos en coche son de OSRM sobre
+  OpenStreetMap, sin tráfico, calculados una vez al preparar la guía: la app
+  no llama a ninguna API.
 
 Los párrafos admiten un marcado en línea mínimo — `**negrita**`, `*cursiva*` y
 `` `código` `` — que resuelve `src/lib/markup.tsx`. No se interpreta HTML.

@@ -1,6 +1,7 @@
 import { labels } from '../data/labels'
 import type { Activity, ActivityId } from '../data/types'
 import { eventText } from '../lib/days'
+import { BaseAccessLine } from './BaseAccess'
 import { StatsGrid } from './Stats'
 
 interface ActivityCardProps {
@@ -41,6 +42,7 @@ export function ActivityCard({
         <p>
           <span>{labels.activity.area}</span> {activity.areaLabel}
         </p>
+        <BaseAccessLine activity={activity} />
         {activity.event && (
           <p className="activity-card__event">
             <span>{labels.activity.event}</span> {eventText(activity.event)}

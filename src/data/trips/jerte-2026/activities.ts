@@ -1,19 +1,28 @@
 import type { Activity, ActivitySection, Link, Place } from '../../types'
 
 /**
- * Fichas del Jerte. Ninguna obliga a un dia: solo el mercado lleva fecha.
+ * Fichas del Jerte, ordenadas por tiempo desde Los Chozos (N-110, km 368).
+ * Ninguna obliga a un dia: solo el mercado lleva fecha.
+ *
  * Fuentes revisadas el 4-12-2026. Los pines salen del primer punto del GPX
  * oficial o de coordenadas publicadas; donde no habia, no hay pin.
+ * Tiempos en coche: OSRM sobre OpenStreetMap, sin trafico, hasta el pin de
+ * inicio (o el centro del pueblo si la ficha no tiene pin). Orientativos.
  */
 export const sources = {
+  chozos: 'https://www.loschozosvalledeljerte.com/',
+  turismoJerte: 'https://oficinaturismojerte.wixsite.com/turismojerte/rutas',
   cc33: 'https://valledeljerte.net/valledeljerte/sendero-cc33.php',
   cc33Gpx: 'https://valledeljerte.net/valledeljerte/gpx/SL-CC-33-Garganta-Nogaleas.gpx',
+  cc34: 'https://valledeljerte.net/valledeljerte/sendero-cc34.php',
+  cc34Gpx: 'https://valledeljerte.net/valledeljerte/gpx/SL-CC-34-Puente-los-Papuos.gpx',
   cc35: 'https://www.valledeljerte.net/valledeljerte/sendero-cc35.php',
   cc32: 'https://valledeljerte.net/valledeljerte/sendero-cc32.php',
   cc32Gpx: 'https://valledeljerte.net/valledeljerte/gpx/SL-CC-32-Cascada-del-Caozo.gpx',
   caozoEfc: 'https://extremadurafilmcommission.es/portfolio/cascada-del-caozo/',
   otonoCelta: 'https://www.bandomovil.com/casasdelcastanar/1688730/0',
   pilones: 'https://www.spain.info/es/rutas-senderismo/ruta-garganta-de-los-infiernos-senderismo-espana/',
+  chorrero: 'https://www.spain.info/es/rutas-senderismo/garganta-de-los-infiernos-senderismo-espana/',
   doe: 'https://doe.juntaex.es/pdfs/doe/2025/2410o/25050175.pdf',
   cabezuela: 'https://www.vallejerterural.es/index.php/actividades/valle-del-jerte/valle-del-jerte/cabezuela-del-valle',
   isla: 'https://plasenciaturismo.es/parque-de-la-isla/',
@@ -30,7 +39,22 @@ function startSection(body: string[], links: Link[], place?: Place): ActivitySec
   }
 }
 
-// Primer punto del GPX oficial (OziExplorer, WGS84), copiado tal cual.
+/** Pin del mapa de la propia web del alojamiento. */
+export const losChozos: Place = {
+  name: 'Los Chozos Valle del Jerte · N-110, km 368',
+  lat: 40.2100252,
+  lng: -5.7746628,
+  note: 'Punto del mapa publicado en la web del alojamiento.',
+}
+
+// Primeros puntos de los GPX oficiales (OziExplorer, WGS84), copiados tal cual.
+const papuosStart: Place = {
+  name: 'Jerte · caseta de turismo, inicio SL-CC 34',
+  lat: 40.22384,
+  lng: -5.74794,
+  note: 'Primer punto del GPX oficial.',
+}
+
 const nogaleasStart: Place = {
   name: 'Navaconcejo · inicio SL-CC 33',
   lat: 40.18321,
@@ -53,6 +77,9 @@ const caozoFall: Place = {
   note: 'Coordenadas publicadas por la Extremadura Film Commission.',
 }
 
+const pilonesCrossing =
+  'Los Chozos se anuncia «justo a la entrada de la Reserva Natural», así que el plan se puede hacer sin mover el coche. **Pero no hemos podido comprobar si hay paso de peatones en la N-110**: OpenStreetMap no respondió al preparar la guía y ninguna fuente lo menciona. Hasta que lo confirméis en recepción o lo veáis in situ, no lo damos por «a pie»: si no hay paso claro, id en coche al aparcamiento del Centro de Interpretación.'
+
 export const activities: Activity[] = [
   {
     id: 'los-pilones',
@@ -65,43 +92,152 @@ export const activities: Activity[] = [
     duration: 'media-jornada',
     combinability: 'normal',
     suggestedDayIds: ['lun-07'],
-    tags: ['Lunes 7 por la mañana', 'Lineal, ida y vuelta', 'Reserva Natural'],
-    stats: {
-      distanceKm: 5,
-      distanceNote: 'i/v',
-      extra: [{ label: 'Recorrido', value: 'Lineal, ida y vuelta' }],
+    tags: ['Lunes 7 por la mañana', 'Lineal, ida y vuelta', 'Junto al alojamiento'],
+    fromBase: {
+      mode: 'por-confirmar',
+      time: 'misma entrada de la Reserva',
+      note: pilonesCrossing,
     },
-    lede: 'La sugerencia principal para el **lunes 7 por la mañana**: la variante corta y lineal hasta las pozas de granito de Los Pilones. El valle en su versión más espectacular sin meterse en la circular larga.',
+    stats: {
+      extra: [
+        { label: 'Recorrido', value: 'Lineal, ida y vuelta' },
+        { label: 'Distancia', value: '5 km i/v o 5 km solo ida: sin confirmar' },
+      ],
+    },
+    lede: 'La sugerencia principal para el **lunes 7 por la mañana**: la variante corta y lineal, de ida y vuelta, desde la entrada de la Garganta de los Infiernos hasta las pozas de granito de Los Pilones. Es el plan que el propio alojamiento recomienda y el único que puede salir prácticamente desde la puerta.',
     access: [
-      'Se sale del **aparcamiento del Centro de Interpretación** de la Reserva Natural. El Plan Rector de la Reserva recomienda pasar por el centro antes de la visita para consultar normas y avisos.',
+      'Inicio: **entrada de la Reserva / aparcamiento del Centro de Interpretación**, que la Oficina de Turismo de Jerte sitúa a unos 2 km del pueblo en dirección a Plasencia. El Plan Rector de la Reserva recomienda pasar por el centro antes de la visita.',
+      pilonesCrossing,
     ],
-    accessNote: 'No guardamos pin del aparcamiento: no hemos encontrado una coordenada publicada que podamos contrastar. Buscadlo en el mapa offline como Centro de Interpretación de la Garganta de los Infiernos.',
+    accessNote: 'Sin pin: no hay una coordenada publicada del aparcamiento o del centro que podamos contrastar.',
     route: [
-      'Desde el aparcamiento, seguir la señalización hacia **Los Pilones**.',
-      'Llegar a las pozas, mirar desde la orilla y volver por el mismo camino: unos **5 km ida y vuelta** según la ficha de Turespaña.',
+      'Desde la entrada, seguir la señalización hacia **Los Pilones**.',
+      'Llegar a las pozas, mirar desde la orilla y volver por el mismo camino.',
     ],
-    routeNote: '**No uséis como track la circular de unos 16 km** que aparece en muchas webs: es otro plan, de día entero. Desnivel y tiempo de la variante corta no están en ninguna fuente que hayamos podido comprobar, así que la dejamos en esfuerzo medio por prudencia.',
+    routeNote: '**La distancia no cuadra entre fuentes.** Según la ficha de Turespaña que nos pasasteis, la variante corta son unos 5 km de ida y vuelta, pero esa página bloquea la lectura automática. La Oficina de Turismo de Jerte publica un bloque «Salida desde el Centro de Interpretación: lineal, 5 km solo ida, 1 h 15, dificultad baja», y por cómo está maquetada la página no se puede asegurar si es de Los Pilones. Contad con el peor caso (10 km en total) y recortad con el Chorrero si hace falta. **No uséis como track la circular de unos 16 km.**',
     sections: [
       {
         heading: 'Fuentes',
         body: [
-          'La variante lineal de unos 5 km i/v sale de la ficha de Turespaña. Al preparar la guía esa URL devolvía «página no encontrada», así que confirmad el recorrido en los paneles del Centro de Interpretación.',
+          'Desde Jerte pueblo la oficina de turismo da 4 km solo ida (1 h, moderada), saliendo del puente largo junto al parque El Nogalón. Es otra salida, no la del alojamiento.',
           'Las normas de perros y baño son del Plan Rector de Uso y Gestión de la Reserva (Orden de 5-12-2025, DOE n.º 241 del 16-12-2025), apartados 5.7.2 y 5.7.4.',
         ],
         links: [
           source('Turespaña (sin verificar)', sources.pilones),
+          source('Turismo de Jerte', sources.turismoJerte),
           source('DOE · normas de la Reserva', sources.doe),
         ],
       },
     ],
+    variants: [
+      {
+        id: 'chorrero-virgen',
+        title: 'Hasta el mirador del Chorrero de la Virgen',
+        label: 'Recortable · misma salida',
+        summary: [
+          'Mismo inicio que Los Pilones, dando la vuelta en el **mirador del Chorrero de la Virgen**. Sirve para el día en que la ruta completa se hace larga, el suelo está mojado o Circe va cansada.',
+        ],
+        note: '**Sin verificar:** distancia, tiempo y desvío hacia el mirador. La ficha de Turespaña que lo describe bloquea la lectura automática y no la pudimos abrir. Seguid la señalización en el sitio.',
+      },
+    ],
     companion: [
-      { kind: 'correa', text: 'En las áreas de uso público de la Reserva, los animales tienen que ir «adecuadamente sujetos y controlados» (DOE, §5.7.2).' },
-      { kind: 'correa', text: 'Los Pilones es zona de baño: ahí Circe va **sujeta y sin entrar al agua**, que está prohibido introducir animales (DOE, §5.7.4).' },
-      { kind: 'sin-verificar', text: 'Recorrido de la variante corta: la ficha de Turespaña no cargaba al preparar la guía.' },
-      { kind: 'terreno', text: 'Granito pulido junto al agua: en diciembre y mojado resbala. Puente festivo: contad con más gente en el aparcamiento y en las pozas.' },
+      { kind: 'correa', text: 'Toda la ruta es Reserva Natural: animales «adecuadamente sujetos y controlados» (DOE, §5.7.2).' },
+      { kind: 'correa', text: 'Los Pilones es zona de baño: Circe **sujeta y sin entrar al agua** (DOE, §5.7.4).' },
+      { kind: 'sin-verificar', text: 'Cruce peatonal de la N-110 desde el alojamiento, distancia exacta de la variante corta y datos del Chorrero de la Virgen.' },
+      { kind: 'terreno', text: 'N-110 entre el alojamiento y la entrada: tráfico rápido y sin garantía de paso. Granito pulido y escalones junto al agua, que en diciembre resbalan. Puente festivo: más gente en el aparcamiento y en las pozas.' },
     ],
     affinities: [
-      { activityId: 'cabezuela-paseo', weight: 3, reason: 'Complemento del lunes: paseo exterior y sin entradas.' },
+      { activityId: 'cabezuela-paseo', weight: 3, reason: 'Complemento del lunes: paseo exterior y sin entradas, a 5 minutos en coche.' },
+    ],
+  },
+  {
+    id: 'papuos-cc34',
+    title: 'Puente de los Papúos · SL-CC 34',
+    short: 'Papúos',
+    area: 'jerte',
+    areaLabel: 'Jerte pueblo',
+    category: 'paseo',
+    effort: 'medio',
+    duration: 'corta',
+    combinability: 'facil',
+    tags: ['Desde Jerte pueblo', 'Ida y vuelta', 'Subida constante'],
+    fromBase: { mode: 'coche', time: '4 min · 3 km' },
+    stats: {
+      distanceKm: 4.6,
+      distanceNote: 'i/v',
+      ascentM: 220,
+      hours: '1 h 30',
+      driveMin: 4,
+      extra: [
+        { label: 'Recorrido', value: 'Lineal, ida y vuelta' },
+        { label: 'Dificultad', value: 'Baja (oficial)' },
+      ],
+    },
+    lede: 'Alternativa desde **Jerte pueblo**, no desde el alojamiento: hora y media de subida pegada a la garganta de los Papúos hasta un puente de piedra, y vuelta por el mismo sitio. Se puede dar la vuelta en cualquier punto.',
+    route: [
+      'Salir de **Jerte, junto a la caseta de información turística**, y subir por la **calle de la Tahona** hasta dejar atrás las últimas casas.',
+      'Girar a la derecha y pasar a la margen izquierda de la garganta. Se sube por caminos, dejando el depósito de agua a la derecha, al principio entre chopos y alisos y luego junto al robledal y algunos cerezos.',
+      'Un tramo corto de senda a la izquierda, junto al cauce, lleva al **puente de los Papúos**, donde termina el sendero. Vuelta por el mismo camino.',
+    ],
+    routeNote: 'Las cifras no coinciden: la ficha oficial da 4,6 km i/v, 1 h 30, +220 m y dificultad baja, y la Oficina de Turismo de Jerte la llama «moderada» (2,5 km y 45 min solo ida). Es subida constante: contad con esfuerzo medio.',
+    sections: [
+      startSection(
+        ['El pin es el **primer punto del GPX oficial**, junto a la caseta de turismo de Jerte.'],
+        [source('Ficha oficial', sources.cc34), source('GPX oficial', sources.cc34Gpx), source('Turismo de Jerte', sources.turismoJerte)],
+        papuosStart,
+      ),
+    ],
+    companion: [
+      { kind: 'correa', text: 'Calles del pueblo al salir y caminos entre fincas: correa en ese tramo.' },
+      { kind: 'sin-verificar', text: 'Ninguna de las dos fuentes dice nada de perros.' },
+      { kind: 'terreno', text: 'Subida sostenida y tramo final de senda junto al cauce: con lluvia, piedra mojada.' },
+    ],
+    affinities: [
+      { activityId: 'nogalon-piscifactoria', weight: 2, reason: 'Las dos salen de Jerte pueblo y son fáciles de recortar.' },
+    ],
+  },
+  {
+    id: 'nogalon-piscifactoria',
+    title: 'Del Nogalón a la piscifactoría',
+    short: 'Nogalón → piscifactoría',
+    area: 'jerte',
+    areaLabel: 'Jerte pueblo',
+    category: 'paseo',
+    effort: 'muy-bajo',
+    duration: 'corta',
+    combinability: 'facil',
+    tags: ['Desde Jerte pueblo', 'Pista llana', 'Muy fácil de recortar'],
+    fromBase: { mode: 'coche', time: '≈4 min', note: 'Tiempo medido hasta el centro de Jerte (inicio de Papúos): el puente largo no tiene pin.' },
+    stats: {
+      hours: '45 min ida',
+      extra: [
+        { label: 'Distancia', value: 'Hasta 2 km por sentido' },
+        { label: 'Recorrido', value: 'Lineal, ida y vuelta' },
+        { label: 'Dificultad', value: 'Baja (turismo Jerte)' },
+      ],
+    },
+    lede: 'El paseo más blando de la lista: pista encementada desde **Jerte pueblo** hacia el Centro de Reproducción de Salmónidos, hasta 2 km por sentido. Se da la vuelta donde apetezca.',
+    route: [
+      'Salir del **puente largo que está junto al parque El Nogalón**, en Jerte.',
+      'Cruzar el puente y girar a la izquierda por la **pista encementada**, siguiendo los carteles del Centro de Reproducción de Salmónidos.',
+      'Volver por el mismo camino cuando se quiera: el máximo publicado son 2 km solo ida (unos 45 min).',
+    ],
+    sections: [
+      startSection(
+        [
+          'Inicio en el **puente largo junto al parque El Nogalón**, según la Oficina de Turismo de Jerte.',
+          '**Sin pin:** no hay coordenada publicada del puente y el mapa de OpenStreetMap no respondió al preparar la guía.',
+        ],
+        [source('Turismo de Jerte', sources.turismoJerte)],
+      ),
+    ],
+    companion: [
+      { kind: 'correa', text: 'Pista encementada: puede pasar algún vehículo. Correa.' },
+      { kind: 'sin-verificar', text: 'La fuente no dice nada de perros ni de si la pista tiene tráfico.' },
+      { kind: 'terreno', text: 'Llano y sin escalones: es la opción para un día de lluvia o de piernas cansadas.' },
+    ],
+    affinities: [
+      { activityId: 'papuos-cc34', weight: 2, reason: 'Las dos salen de Jerte pueblo.' },
     ],
   },
   {
@@ -116,6 +252,8 @@ export const activities: Activity[] = [
     combinability: 'facil',
     suggestedDayIds: ['lun-07'],
     tags: ['Complemento del lunes', 'Sin entradas', 'Exterior'],
+    fromBase: { mode: 'coche', time: '5 min · 3,8 km', note: 'Medido hasta el centro del pueblo.' },
+    stats: { driveMin: 5 },
     lede: 'El complemento del lunes: un paseo exterior por la calle principal, paralela al río, mirando fachadas. Sin entradas, sin museo y sin dejar a Circe en ninguna puerta.',
     route: [
       'Entrar por la **calle del Puente**, el primer tramo de la vía paralela al río.',
@@ -150,10 +288,12 @@ export const activities: Activity[] = [
     duration: 'media-jornada',
     combinability: 'normal',
     tags: ['Circular', 'Cascadas', 'Subida exigente'],
+    fromBase: { mode: 'coche', time: '10 min · 7,2 km' },
     stats: {
       distanceKm: 4.8,
       ascentM: 330,
       hours: '2 h',
+      driveMin: 10,
       extra: [
         { label: 'Recorrido', value: 'Circular' },
         { label: 'Dificultad', value: 'Media (oficial)' },
@@ -176,10 +316,66 @@ export const activities: Activity[] = [
     companion: [
       { kind: 'correa', text: 'Correa al salir del pueblo y al cruzar la carretera vecinal.' },
       { kind: 'sin-verificar', text: 'La ficha oficial no dice nada de perros, ni a favor ni en contra.' },
-      { kind: 'terreno', text: 'Escalones y zigzag pegados al torrente: con piedra mojada resbala, y en algún escalón Circe puede necesitar ayuda.' },
+      { kind: 'terreno', text: 'Escalones y zigzag pegados al torrente: mojados resbalan, y en algún escalón Circe puede necesitar ayuda. Es la ficha con peor terreno para ella.' },
     ],
     affinities: [
-      { activityId: 'cabezuela-paseo', weight: 1, reason: 'Cabezuela queda en el mismo tramo de valle.' },
+      { activityId: 'cabezuela-paseo', weight: 1, reason: 'Cabezuela queda de camino a la vuelta.' },
+    ],
+  },
+  {
+    id: 'caozo-cc32',
+    title: 'Cascada del Caozo · SL-CC 32',
+    short: 'Caozo',
+    area: 'valdastillas',
+    areaLabel: 'Valdastillas',
+    category: 'agua',
+    effort: 'bajo',
+    duration: 'media-jornada',
+    combinability: 'normal',
+    tags: ['Circular', 'Cascada', 'Tramos de carretera'],
+    fromBase: { mode: 'coche', time: '19 min · 15,6 km', note: 'Hasta el inicio de la circular. A la cascada por la variante corta, unos 24 min.' },
+    stats: {
+      distanceKm: 7,
+      ascentM: 265,
+      hours: '2 h 15',
+      driveMin: 19,
+      extra: [
+        { label: 'Recorrido', value: 'Circular' },
+        { label: 'Dificultad', value: 'Baja (oficial)' },
+      ],
+    },
+    lede: 'Para elegirla si queréis **ver una cascada grande con poco esfuerzo**, y además decidir allí cuánto andar: la circular entera o solo la variante de cien metros desde la carretera.',
+    route: [
+      'Salir de **Valdastillas** por la estrecha carretera de la Agrupación de Cooperativas.',
+      'A unos 500 m, pasado un puente sobre la garganta Bonal, coger el camino cementado de la derecha y subir entre olivos y cerezos hasta la **carretera del IRYDA**.',
+      'Seguirla a la derecha hasta la garganta Bonal, al pie del **salto del Caozo**.',
+      'Volver a la carretera y continuar unos 800 m hasta el cruce con la que sube a Piornal; enseguida, primer camino a la derecha, que se vuelve senda por el robledal y baja junto a la piscina natural de Valdastillas.',
+    ],
+    routeNote: 'Tiene **tramos por carretera**: el arranque, la del IRYDA y unos 800 m hasta el cruce de Piornal.',
+    sections: [
+      startSection(
+        ['El pin es el **primer punto del GPX oficial**, en Valdastillas, sobre la carretera de la Agrupación de Cooperativas.'],
+        [source('Ficha oficial', sources.cc32), source('GPX oficial', sources.cc32Gpx)],
+        caozoStart,
+      ),
+    ],
+    variants: [
+      {
+        id: 'caozo-corto',
+        title: 'Solo la cascada, desde la carretera',
+        label: 'Variante corta independiente',
+        stats: { driveMin: 24, extra: [{ value: '**≈100 m** a pie' }, { value: 'Acceso Valdastillas–Piornal' }] },
+        summary: [
+          'Se llega en coche por la carretera de Valdastillas a Piornal; los últimos 750 m son una pista asfaltada estrecha. Desde ahí la cascada queda a unos **100 metros a pie**. Hay cuatro zonas pequeñas de aparcamiento.',
+        ],
+        note: 'Datos de acceso y pin: Extremadura Film Commission. Tiempo en coche desde Los Chozos hasta la cascada: OSRM.',
+        places: [{ ...caozoFall, kind: 'route-start' }],
+      },
+    ],
+    companion: [
+      { kind: 'correa', text: 'En los tramos de carretera de la circular, correa siempre.' },
+      { kind: 'sin-verificar', text: 'Ninguna de las dos fuentes dice nada de perros.' },
+      { kind: 'terreno', text: 'Junto al salto, el granito está mojado: el agua cae más de 30 m. Pista final estrecha para el coche y aparcamiento escaso: en puente puede haber cola.' },
     ],
   },
   {
@@ -193,16 +389,18 @@ export const activities: Activity[] = [
     duration: 'corta',
     combinability: 'facil',
     tags: ['Circular', 'Castaños centenarios', 'Dificultad baja'],
+    fromBase: { mode: 'coche', time: '≈27 min · 26 km', note: 'Medido hasta el centro del pueblo: el inicio no tiene pin.' },
     stats: {
       distanceKm: 4.5,
       ascentM: 250,
       hours: '1 h 30',
+      driveMin: 27,
       extra: [
         { label: 'Recorrido', value: 'Circular' },
         { label: 'Dificultad', value: 'Baja (oficial)' },
       ],
     },
-    lede: 'La ruta tranquila del lote: hora y media entre castaños centenarios declarados árboles singulares, con bajada final entre cerezos. Buena para un día sin piernas o para juntarla con el mercado del domingo.',
+    lede: 'La ruta tranquila del lote: hora y media entre castaños centenarios declarados árboles singulares, con bajada final entre cerezos. Queda lejos del alojamiento, así que tiene más sentido el domingo, juntándola con el mercado.',
     route: [
       'Arrancar en la **parte alta de Casas del Castañar**, junto a la Casa de Cultura: una calle que se vuelve camino cementado entre fincas.',
       'Dejar el PR-CC 24 y entrar en el castañar: primer castaño centenario en el paraje de **Condelobos**.',
@@ -239,6 +437,8 @@ export const activities: Activity[] = [
     combinability: 'facil',
     event: { date: '2026-12-06', time: '10:00', where: 'Portillo de la Viña' },
     tags: ['Domingo 6', 'Al aire libre', 'Solo si apetece ambiente'],
+    fromBase: { mode: 'coche', time: '≈27 min · 26 km', note: 'Medido hasta el centro del pueblo.' },
+    stats: { driveMin: 27 },
     lede: 'Mercado de artesanía al aire libre, **domingo 6 a las 10:00 en el Portillo de la Viña**. Un extra para antes o después de Los Castaños, solo si apetece ambiente.',
     sections: [
       {
@@ -252,64 +452,10 @@ export const activities: Activity[] = [
     companion: [
       { kind: 'correa', text: 'Calle con puestos y gente: correa corta.' },
       { kind: 'sin-verificar', text: 'El bando no dice nada de perros.' },
-      { kind: 'terreno', text: 'A las 12:00 hay un espectáculo de percusión en el mismo Portillo de la Viña. Si a Circe le agobia el ruido, id a primera hora y salid antes.' },
+      { kind: 'terreno', text: 'Aglomeración de fiesta. A las 12:00 hay percusión en el mismo Portillo de la Viña: si a Circe le agobia el ruido, id a primera hora y salid antes.' },
     ],
     affinities: [
       { activityId: 'castanos-cc35', weight: 3, reason: 'La ruta sale del mismo pueblo.' },
-    ],
-  },
-  {
-    id: 'caozo-cc32',
-    title: 'Cascada del Caozo · SL-CC 32',
-    short: 'Caozo',
-    area: 'valdastillas',
-    areaLabel: 'Valdastillas',
-    category: 'agua',
-    effort: 'bajo',
-    duration: 'media-jornada',
-    combinability: 'normal',
-    tags: ['Circular', 'Cascada', 'Tramos de carretera'],
-    stats: {
-      distanceKm: 7,
-      ascentM: 265,
-      hours: '2 h 15',
-      extra: [
-        { label: 'Recorrido', value: 'Circular' },
-        { label: 'Dificultad', value: 'Baja (oficial)' },
-      ],
-    },
-    lede: 'Para elegirla si queréis **ver una cascada grande con poco esfuerzo**, y además decidir allí cuánto andar: la circular entera o solo la variante de cien metros desde la carretera.',
-    route: [
-      'Salir de **Valdastillas** por la estrecha carretera de la Agrupación de Cooperativas.',
-      'A unos 500 m, pasado un puente sobre la garganta Bonal, coger el camino cementado de la derecha y subir entre olivos y cerezos hasta la **carretera del IRYDA**.',
-      'Seguirla a la derecha hasta la garganta Bonal, al pie del **salto del Caozo**.',
-      'Volver a la carretera y continuar unos 800 m hasta el cruce con la que sube a Piornal; enseguida, primer camino a la derecha, que se vuelve senda por el robledal y baja junto a la piscina natural de Valdastillas.',
-    ],
-    routeNote: 'Tiene **tramos por carretera**: el arranque, la del IRYDA y unos 800 m hasta el cruce de Piornal.',
-    sections: [
-      startSection(
-        ['El pin es el **primer punto del GPX oficial**, en Valdastillas, sobre la carretera de la Agrupación de Cooperativas.'],
-        [source('Ficha oficial', sources.cc32), source('GPX oficial', sources.cc32Gpx)],
-        caozoStart,
-      ),
-    ],
-    variants: [
-      {
-        id: 'caozo-corto',
-        title: 'Solo la cascada, desde la carretera',
-        label: 'Variante corta independiente',
-        stats: { extra: [{ value: '**≈100 m** a pie' }, { value: 'Acceso Valdastillas–Piornal' }] },
-        summary: [
-          'Se llega en coche por la carretera de Valdastillas a Piornal; los últimos 750 m son una pista asfaltada estrecha. Desde ahí la cascada queda a unos **100 metros a pie**. Hay cuatro zonas pequeñas de aparcamiento.',
-        ],
-        note: 'Datos de acceso y pin: Extremadura Film Commission.',
-        places: [{ ...caozoFall, kind: 'route-start' }],
-      },
-    ],
-    companion: [
-      { kind: 'correa', text: 'En los tramos de carretera de la circular, correa siempre.' },
-      { kind: 'sin-verificar', text: 'Ninguna de las dos fuentes dice nada de perros.' },
-      { kind: 'terreno', text: 'Junto al salto, el granito está mojado: el agua cae más de 30 m. Pista final estrecha para el coche y aparcamiento escaso.' },
     ],
   },
   {
@@ -323,7 +469,9 @@ export const activities: Activity[] = [
     duration: 'corta',
     combinability: 'facil',
     tags: ['Llano', 'Junto al río', 'Alternativa flexible'],
-    lede: 'La carta comodín: paseo llano junto al Jerte, tan largo o corto como pida el día. Sirve para un día flojo, para cuando la sierra no acompaña o para juntarlo con comer en Plasencia.',
+    fromBase: { mode: 'coche', time: '≈39 min · 37 km' },
+    stats: { driveMin: 39 },
+    lede: 'La carta comodín y la más lejana: paseo llano junto al Jerte, tan largo o corto como pida el día. Tiene sentido si además vais a comer o recoger algo en Plasencia.',
     sections: [
       {
         heading: 'El plan',
@@ -336,6 +484,7 @@ export const activities: Activity[] = [
     ],
     companion: [
       { kind: 'correa', text: 'Plasencia Turismo señala una **zona para perros sueltos** al final del río chico, junto a la fuente de los arcos. Fuera de ella, contad con correa.' },
+      { kind: 'terreno', text: 'Llano. En puente y con sol, el parque se llena: mejor a primera hora.' },
     ],
   },
 ]

@@ -117,6 +117,12 @@ export const labels = {
       'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
     ],
     companionHeading: 'Con perro',
+    fromBase: (base: string) => `Desde ${base}`,
+    baseModes: {
+      'a-pie': 'A pie',
+      coche: 'En coche',
+      'por-confirmar': 'A pie o en coche, por confirmar',
+    },
     companion: {
       correa: 'Correa',
       'sin-verificar': 'Sin verificar',

@@ -1,5 +1,5 @@
 import type { InfoBlock } from '../../types'
-import { sources } from './activities'
+import { losChozos, sources } from './activities'
 
 const food = {
   florCerezo: 'https://www.hospederiasdeextremadura.es/es/r-jer',
@@ -16,6 +16,17 @@ export const infoBlocks: InfoBlock[] = [
     intro: 'Tres niveles: **menú vegano real**, **opción de apaño** y **picnic o para llevar**. Con perro, el cuello de botella no es la carta sino la mesa: si no confirmáis por teléfono que Circe puede estar donde os sirven, el plan por defecto es el picnic.',
     sections: [
       {
+        id: 'por-cercania',
+        heading: 'Por cercanía desde Los Chozos',
+        list: [
+          '**Picnic en el alojamiento o en ruta** · 0 min. Los Chozos se anuncia *pet friendly*: es la única mesa con perro confirmada.',
+          '**Flor del Cerezo, Jerte** · en coche, 4 min (3 km). Menú vegano real, pero perro donde sirven: **sin verificar**.',
+          '**Eclipse, Plasencia** · en coche, unos 40 min. Para recoger, así que el perro no entra en juego.',
+          '**Tentempié, Plasencia** · en coche, unos 40 min. Apto con mascota según Guía Repsol, **sin verificar**. Solo para picar.',
+        ],
+        note: 'Tiempos de OSRM sobre OpenStreetMap, sin tráfico, desde el pin del alojamiento. Para Plasencia, medido hasta el Parque de la Isla.',
+      },
+      {
         id: 'menu-vegano',
         heading: '1 · Menú vegano real',
         cards: [
@@ -23,7 +34,7 @@ export const infoBlocks: InfoBlock[] = [
             id: 'flor-del-cerezo',
             label: 'Llamar antes',
             title: 'Flor del Cerezo · Hospedería Valle del Jerte',
-            mini: ['Jerte', 'Menú vegetariano/vegano publicado', '927 470 101', 'Confirmar perro y horario'],
+            mini: ['Jerte, c/ Tenería · 4 min en coche', 'Menú vegetariano/vegano publicado', '927 470 101', 'Perro en mesa: sin verificar'],
             body: [
               'Es el único menú vegano publicado de la zona. El PDF que enlaza la web (2026) lo titula **«Menú vegetariano/vegano»**, a **22 € IVA incluido**, con agua y una bebida. Si al llamar os dan otro precio, vale el del teléfono.',
               'Ojo: es mixto. Al menos la ensalada con salsa tártara y el carpaccio con queso de Aceuche no son veganos. Preguntad qué platos salen veganos sin tocar.',
@@ -44,7 +55,7 @@ export const infoBlocks: InfoBlock[] = [
             id: 'tentempie',
             label: 'Para picar, no para comer',
             title: 'Tentempié',
-            mini: ['Plasencia', 'Apto con mascota (Repsol)', 'Tapas veggie', 'No es menú vegano'],
+            mini: ['Plasencia · ≈40 min en coche', 'Apto con mascota (Repsol, sin verificar)', 'Tapas veggie', 'No es menú vegano'],
             body: [
               'Guía Repsol lo marca como apto para ir con mascota y HappyCow lo recoge, pero solo con referencias a tapas veggie. Resuelve un aperitivo en Plasencia; **no es un menú vegano completo**.',
             ],
@@ -60,7 +71,7 @@ export const infoBlocks: InfoBlock[] = [
         id: 'picnic',
         heading: '3 · Picnic o para llevar',
         body: [
-          '**La alternativa principal** si no hay mesa con perro confirmada. Comer fuera, con Circe al lado, y sin depender de lo que diga una terraza en pleno puente.',
+          '**La alternativa principal** si no hay mesa con perro confirmada, y la más cercana: comer en Los Chozos (que admite mascotas) o en la propia ruta, con Circe al lado y sin depender de lo que diga una terraza en pleno puente.',
         ],
         list: [
           'Montar la comida el día antes: pan, hummus, legumbre de bote, fruta y frutos secos aguantan bien en la mochila.',
@@ -73,7 +84,7 @@ export const infoBlocks: InfoBlock[] = [
             id: 'eclipse',
             label: 'Para recoger',
             title: 'Eclipse',
-            mini: ['Plasencia · Pl. Pintor José Morales Pascual, 24', '927 42 49 90', 'Ovolacto, vegana sin confirmar'],
+            mini: ['Plasencia · Pl. Pintor José Morales Pascual, 24', '≈40 min en coche', '927 42 49 90', 'Ovolacto, vegana sin confirmar'],
             body: [
               'Su web confirma el servicio para recoger: se llama, se encarga y se pasa a por ello. La idea es una **pizza a medida en versión ovolacto**. La web no detalla la carta, así que confirmadlo al encargar. Vegana: no confirmada.',
             ],
@@ -89,12 +100,22 @@ export const infoBlocks: InfoBlock[] = [
     intro: 'Nada de esta guía exige dejarla fuera: sin rutas guiadas, sin museos y sin planes de interior como requisito. Cada ficha separa tres tipos de aviso.',
     sections: [
       {
+        id: 'base',
+        heading: 'La base: Los Chozos',
+        body: [
+          'Todas las fichas miden el acceso desde **Los Chozos Valle del Jerte** (N-110, km 368), que su web presenta como *pet friendly* y «justo a la entrada de la Reserva Natural». Cada ficha dice si se va **a pie**, **en coche** o si está **por confirmar**.',
+          'Solo Los Pilones podría salir andando desde la puerta, y queda por confirmar hasta comprobar el cruce de la N-110. El resto es en coche: Jerte pueblo a 4 min, Cabezuela a 5, Navaconcejo a 10, Valdastillas a unos 20, Casas del Castañar a unos 27 y Plasencia a unos 40.',
+        ],
+        places: [losChozos],
+        links: [{ label: 'Web del alojamiento', href: sources.chozos, ghost: true }],
+      },
+      {
         id: 'avisos',
         heading: 'Cómo leer los avisos',
         list: [
           '**Correa:** una norma publicada o un tramo donde toca llevarla (carretera, casco urbano, gente).',
           '**Sin verificar:** lo que no hemos podido comprobar: si se admiten perros, un acceso o una fuente que no cargaba.',
-          '**Puede complicarse:** terreno (escalones, granito mojado) o ambiente (fiesta, ruido, aglomeración).',
+          '**Puede complicarse:** carreteras (la N-110, tramos del Caozo), terreno (escalones, granito mojado) o ambiente (fiesta, ruido, aglomeración).',
         ],
       },
       {
@@ -176,7 +197,8 @@ export const infoBlocks: InfoBlock[] = [
         heading: 'El puente, 4–8 de diciembre',
         list: [
           'Ninguna ficha obliga a un día. La única con fecha es el **mercado de artesanía: domingo 6, 10:00, Portillo de la Viña** (Casas del Castañar).',
-          'Sugerencia para el **lunes 7 por la mañana**: Los Pilones, con Cabezuela del Valle como complemento.',
+          'Sugerencia para el **lunes 7 por la mañana**: Los Pilones por la variante corta desde la entrada de la Reserva (recortable en el Chorrero de la Virgen), con Cabezuela del Valle como complemento.',
+          'Alternativas desde **Jerte pueblo**, a 4 min en coche: Papúos y el paseo del Nogalón a la piscifactoría.',
           'Martes 8 es festivo: horarios de restaurantes, solo por teléfono.',
         ],
       },

@@ -3,6 +3,7 @@ import { labels } from '../data/labels'
 import type { Activity, ActivityId, Link, Place } from '../data/types'
 import { useTripContent } from '../hooks/tripContext'
 import { eventText } from '../lib/days'
+import { BaseAccessLine } from './BaseAccess'
 import { Profile } from './Profile'
 import { StatsGrid } from './Stats'
 import {
@@ -127,6 +128,7 @@ export function ActivityDetail({
           <p>
             <span>{labels.activity.area}</span> {activity.areaLabel}
           </p>
+          <BaseAccessLine activity={activity} withNote />
           {activity.event && (
             <p>
               <span>{labels.activity.event}</span> {eventText(activity.event)}

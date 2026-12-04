@@ -24,6 +24,8 @@ export const pirineos2026: Trip = {
   ...base,
   slug: 'pirineos-2026',
   name: 'Pirineos · agosto',
+  // La guia solo dice «agosto 2026», sin dias exactos: se usa el mes entero.
+  period: { start: '2026-08-01', end: '2026-08-31' },
   documentTitle: 'Pirineos sin bus · 5 días desde Benasque',
   storageKey: 'viaje:pirineos-2026:estado:v1',
   legacyStorageKey: 'pirineos:estado:v2',

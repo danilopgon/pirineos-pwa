@@ -102,6 +102,16 @@ export interface CompanionNote {
   text: string
 }
 
+export type BaseAccessMode = 'a-pie' | 'coche' | 'por-confirmar'
+
+/** Como se llega desde el alojamiento: modo, tiempo y el porque. */
+export interface BaseAccess {
+  mode: BaseAccessMode
+  /** "10 min · 7,2 km" o lo que se haya podido medir. */
+  time?: string
+  note?: string
+}
+
 export interface ActivityAffinity {
   activityId: ActivityId
   weight?: 1 | 2 | 3
@@ -137,6 +147,8 @@ export interface Activity {
   /** Dias para los que la ficha es la sugerencia principal. No obliga. */
   suggestedDayIds?: TripDayId[]
   companion?: CompanionNote[]
+  /** Solo en viajes con `base`: como se llega desde el alojamiento. */
+  fromBase?: BaseAccess
 }
 
 export interface InfoCard {
@@ -198,6 +210,11 @@ export interface Trip {
   slug: string
   /** Nombre corto para el selector de la cabecera. */
   name: string
+  /**
+   * Fechas ISO del viaje, para abrir por defecto el mas proximo a hoy. Si no
+   * hay dias exactos, el periodo publicado (p. ej. el mes entero).
+   */
+  period: { start: string; end: string }
   documentTitle: string
   /** Clave de localStorage aislada por viaje. */
   storageKey: string
@@ -209,6 +226,8 @@ export interface Trip {
   intro: string
   /** Origen de las rutas en coche. Sin el, Google parte de la ubicacion actual. */
   origin?: string
+  /** Alojamiento desde el que se miden las fichas (`fromBase`). */
+  base?: { name: string; place: Place }
   days: TripDay[]
   /** Catalogo completo, incluidas las actividades extra. */
   activities: Activity[]

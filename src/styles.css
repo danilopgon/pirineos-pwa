@@ -359,7 +359,10 @@ main:focus { outline: none; }
   font-size: 14px;
 }
 .planned-activity__warning { color: var(--warn, inherit); font-weight: 600; }
-.activity-card__event span { font-weight: 600; }
+.activity-card__event span,
+.activity-card__base span { font-weight: 600; }
+.activity-card__base { margin-top: 4px; font-size: 14px; }
+.activity-card__base[data-mode='por-confirmar'] { font-style: italic; }
 .activity-detail__companion ul {
   margin: 0;
   padding-left: 1.1em;

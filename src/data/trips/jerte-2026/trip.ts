@@ -1,10 +1,11 @@
 import type { NearbyAreas, Trip } from '../../types'
-import { activities } from './activities'
+import { activities, losChozos } from './activities'
 import { infoBlocks } from './infoBlocks'
 
 /** Orden del valle, de arriba abajo, hasta Plasencia. */
 const nearbyAreas: NearbyAreas = {
-  'garganta-infiernos': ['cabezuela'],
+  jerte: ['garganta-infiernos'],
+  'garganta-infiernos': ['jerte', 'cabezuela'],
   cabezuela: ['garganta-infiernos', 'navaconcejo'],
   navaconcejo: ['cabezuela', 'valdastillas'],
   valdastillas: ['navaconcejo', 'casas-castanar'],
@@ -15,11 +16,15 @@ const nearbyAreas: NearbyAreas = {
 export const jerte2026: Trip = {
   slug: 'jerte-2026',
   name: 'Jerte · diciembre',
+  period: { start: '2026-12-04', end: '2026-12-08' },
   documentTitle: 'Jerte con Circe · puente de diciembre',
   storageKey: 'viaje:jerte-2026:estado:v1',
   eyebrow: 'Valle del Jerte · 4–8 diciembre 2026',
   title: 'Jerte',
   titleAccent: 'con Circe',
+  base: { name: 'Los Chozos', place: losChozos },
+  // Las rutas en coche de Google salen del alojamiento, no del centro de Jerte.
+  origin: `${losChozos.lat},${losChozos.lng}`,
   intro: 'Fichas sueltas para elegir cada día: rutas cortas con agua, pueblos por fuera y un mercado el domingo. Sin guiadas, sin museos y sin nada que obligue a dejar a Circe en la puerta.',
   days: [
     { id: 'vie-04', index: 1, name: 'viernes 4', chip: 'V 4', date: '2026-12-04' },
