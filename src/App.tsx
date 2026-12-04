@@ -65,16 +65,30 @@ export function App() {
 
   // La key remonta todo al cambiar de viaje: ni estado, ni dialogo abierto,
   // ni anuncio pendiente pasan de un viaje a otro.
-  return <TripApp key={slug} trip={getTrip(slug)} updated={updated} onChangeTrip={changeTrip} />
+  // La instalacion es de la app, no del viaje: el evento beforeinstallprompt
+  // solo llega una vez y no debe perderse al remontar el viaje.
+  const install = useInstallPrompt()
+
+  return (
+    <TripApp
+      key={slug}
+      trip={getTrip(slug)}
+      updated={updated}
+      install={install}
+      onChangeTrip={changeTrip}
+    />
+  )
 }
 
 function TripApp({
   trip,
   updated,
+  install: { canInstall, installed, install },
   onChangeTrip,
 }: {
   trip: Trip
   updated: boolean
+  install: ReturnType<typeof useInstallPrompt>
   onChangeTrip: (slug: string) => void
 }) {
   const content = tripContent(trip)
@@ -93,7 +107,6 @@ function TripApp({
   } = useTripState(trip)
   const online = useOnline()
   const { mode: themeMode, cycleTheme } = useTheme()
-  const { canInstall, installed, install } = useInstallPrompt()
   const currentDay = dayState(state, state.currentDayId)
   const plannedDaysByActivity = useMemo(() => {
     const planned: Record<string, string[]> = {}

@@ -199,21 +199,29 @@ interface Loaded {
  * su clave antigua en este mismo origen, se copia. Nunca pisa un estado ya
  * guardado ni borra la copia vieja.
  */
-export function readTripState(trip: Trip, storage: Storage): TripState {
+export function readTripState(trip: Trip, storage: Storage): Loaded {
   const current = storage.getItem(trip.storageKey)
-  if (current !== null || !trip.legacyStorageKey) return parseTripState(current, trip)
+  if (current !== null || !trip.legacyStorageKey) {
+    return { state: parseTripState(current, trip), storageOk: true }
+  }
 
   const legacy = storage.getItem(trip.legacyStorageKey)
-  if (legacy === null) return createInitialTripState(trip)
+  if (legacy === null) return { state: createInitialTripState(trip), storageOk: true }
 
   const migrated = parseTripState(legacy, trip)
-  storage.setItem(trip.storageKey, JSON.stringify(migrated))
-  return migrated
+  try {
+    storage.setItem(trip.storageKey, JSON.stringify(migrated))
+    return { state: migrated, storageOk: true }
+  } catch {
+    // Almacenamiento lleno o de solo lectura: el plan antiguo se ve igual,
+    // solo se avisa de que los cambios no se guardaran.
+    return { state: migrated, storageOk: false }
+  }
 }
 
 function read(trip: Trip): Loaded {
   try {
-    return { state: readTripState(trip, localStorage), storageOk: true }
+    return readTripState(trip, localStorage)
   } catch {
     return { state: createInitialTripState(trip), storageOk: false }
   }
