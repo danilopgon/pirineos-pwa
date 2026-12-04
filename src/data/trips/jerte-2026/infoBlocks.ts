@@ -194,12 +194,13 @@ export const infoBlocks: InfoBlock[] = [
     sections: [
       {
         id: 'dates',
-        heading: 'El puente, 4–8 de diciembre',
+        heading: 'El puente: plan del 5 al 7',
         list: [
           'Ninguna ficha obliga a un día. La única con fecha es el **mercado de artesanía: domingo 6, 10:00, Portillo de la Viña** (Casas del Castañar).',
           'Sugerencia para el **lunes 7 por la mañana**: Los Pilones por la variante corta desde la entrada de la Reserva (recortable en el Chorrero de la Virgen), con Cabezuela del Valle como complemento.',
           'Alternativas desde **Jerte pueblo**, a 4 min en coche: Papúos y el paseo del Nogalón a la piscifactoría.',
-          'Martes 8 es festivo: horarios de restaurantes, solo por teléfono.',
+          'El viernes 4 (ida) y el martes 8 (vuelta) son días de viaje: no tienen plan.',
+          'Horarios de restaurantes en puente, solo por teléfono.',
         ],
       },
       {

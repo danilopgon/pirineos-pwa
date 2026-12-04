@@ -270,7 +270,6 @@ export const activities: Activity[] = [
     ],
     companion: [
       { kind: 'correa', text: 'Casco urbano: correa todo el paseo.' },
-      { kind: 'terreno', text: 'El viernes 4, si hay mercadillo bajo los soportales, la Plaza va más llena.' },
     ],
     affinities: [
       { activityId: 'los-pilones', weight: 3, reason: 'Los dos son el plan del lunes: ruta por la mañana y paseo después.' },

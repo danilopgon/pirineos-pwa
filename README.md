@@ -3,7 +3,7 @@
 Guías de viaje offline-first, sin backend y sin cuentas. Hoy lleva dos viajes:
 
 - **Pirineos sin bus** (`?trip=pirineos-2026`): cinco días con base en Benasque.
-- **Jerte con Circe** (`?trip=jerte-2026`): puente del 4 al 8 de diciembre, con
+- **Jerte con Circe** (`?trip=jerte-2026`): puente de diciembre (plan del 5 al 7; el 4 y el 8 son de viaje), con
   base en Los Chozos (N-110, km 368).
 
 Sin `?trip=` (URL antigua, icono instalado) o con uno desconocido se abre el
