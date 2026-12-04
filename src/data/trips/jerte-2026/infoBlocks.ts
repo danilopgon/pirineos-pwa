@@ -3,6 +3,8 @@ import { losChozos, sources } from './activities'
 
 const food = {
   florCerezo: 'https://www.hospederiasdeextremadura.es/es/r-jer',
+  florMascotas: 'https://www.hospederiasdeextremadura.es/sites/default/files/documents/pages/POLITICA%20MASCOTAS%202024_0.pdf',
+  tentempieWeb: 'https://tentempieplasencia.com/',
   florMenu: 'https://www.hospederiasdeextremadura.es/sites/default/files/documents/pages/2026%20Men%C3%BA%20Vegano.pdf',
   tentempieRepsol: 'https://www.guiarepsol.com/es/fichas/solete/tentempie-334254/',
   tentempieHappyCow: 'https://www.happycow.net/reviews/tentempie-plasencia-119767',
@@ -19,10 +21,10 @@ export const infoBlocks: InfoBlock[] = [
         id: 'por-cercania',
         heading: 'Por cercanía desde Los Chozos',
         list: [
-          '**Picnic en el alojamiento o en ruta** · 0 min. Los Chozos se anuncia *pet friendly*: es la única mesa con perro confirmada.',
-          '**Flor del Cerezo, Jerte** · en coche, 4 min (3 km). Menú vegano real, pero perro donde sirven: **sin verificar**.',
+          '**Picnic en el alojamiento o en ruta** · 0 min. Los Chozos se anuncia *pet friendly*: comer en vuestro alojamiento es el plan más seguro.',
+          '**Flor del Cerezo, Jerte** · en coche, 4 min (3 km). Menú vegetariano/vegano publicado; **perros excluidos del restaurante** según la política de Hospederías.',
           '**Eclipse, Plasencia** · en coche, unos 40 min. Para recoger, así que el perro no entra en juego.',
-          '**Tentempié, Plasencia** · en coche, unos 40 min. Apto con mascota según Guía Repsol, **sin verificar**. Solo para picar.',
+          '**Tentempié, Plasencia** · en coche, unos 40 min. Guía Repsol confirma opciones veganas y admisión de mascotas; falta saber en qué zona y qué platos hay estos días.',
         ],
         note: 'Tiempos de OSRM sobre OpenStreetMap, sin tráfico, desde el pin del alojamiento. Para Plasencia, medido hasta el Parque de la Isla.',
       },
@@ -32,17 +34,18 @@ export const infoBlocks: InfoBlock[] = [
         cards: [
           {
             id: 'flor-del-cerezo',
-            label: 'Llamar antes',
+            label: 'Restaurante no admite perros',
             title: 'Flor del Cerezo · Hospedería Valle del Jerte',
-            mini: ['Jerte, c/ Tenería · 4 min en coche', 'Menú vegetariano/vegano publicado', '927 470 101', 'Perro en mesa: sin verificar'],
+            mini: ['Jerte, c/ Tenería · 4 min en coche', 'Menú vegetariano/vegano publicado', '927 470 101', 'Perro: solo cafetería según política oficial'],
             body: [
-              'Es el único menú vegano publicado de la zona. El PDF que enlaza la web (2026) lo titula **«Menú vegetariano/vegano»**, a **22 € IVA incluido**, con agua y una bebida. Si al llamar os dan otro precio, vale el del teléfono.',
+              'Es un menú vegetariano/vegano publicado en la zona. El PDF que enlaza la web (2026) lo titula **«Menú vegetariano/vegano»**, a **22 € IVA incluido**, con agua y una bebida. Si al llamar os dan otro precio, vale el del teléfono.',
               'Ojo: es mixto. Al menos la ensalada con salsa tártara y el carpaccio con queso de Aceuche no son veganos. Preguntad qué platos salen veganos sin tocar.',
-              'La web menciona la cafetería y una terraza del jardín, pero no dice nada de perros. **Antes de contar con ello, confirmad tres cosas:** si Circe puede entrar o hay mesa fuera, si sirven el menú en esa zona y el horario de estos días de puente.',
+              'La política de mascotas de Hospederías excluye restaurante y jardines, y permite cafetería. **No contéis con comer allí con Circe** salvo que confirmen expresamente que pueden servir el menú en una zona permitida y en el horario del puente.',
             ],
             links: [
               { label: 'Cartas y menús', href: food.florCerezo, ghost: true },
               { label: 'PDF del menú', href: food.florMenu, ghost: true },
+              { label: 'Política oficial de mascotas', href: food.florMascotas, ghost: true },
             ],
           },
         ],
@@ -53,16 +56,17 @@ export const infoBlocks: InfoBlock[] = [
         cards: [
           {
             id: 'tentempie',
-            label: 'Para picar, no para comer',
+            label: 'Opción veggie y pet friendly según Repsol',
             title: 'Tentempié',
-            mini: ['Plasencia · ≈40 min en coche', 'Apto con mascota (Repsol, sin verificar)', 'Tapas veggie', 'No es menú vegano'],
+            mini: ['Plasencia · ≈40 min en coche', 'Admite mascotas según Repsol', 'Opciones veganas según Repsol', '927 41 73 64'],
             body: [
-              'Guía Repsol lo marca como apto para ir con mascota y HappyCow lo recoge, pero solo con referencias a tapas veggie. Resuelve un aperitivo en Plasencia; **no es un menú vegano completo**.',
+              'La ficha de Guía Repsol incluye expresamente admisión de mascotas y opciones veganas. Es una alternativa para comer o picar, pero no confirma un menú vegano completo ni si admiten perros en interior o terraza.',
             ],
-            note: 'Las dos fichas bloquean la lectura automática y no las pudimos abrir al preparar la guía. Tomadlo como pista y comprobadlo antes de ir.',
+            note: 'La ficha de Repsol se ha podido consultar; contiene además una descripción geográfica aparentemente errónea. Confirmad por teléfono la zona admitida, disponibilidad de platos y horario del puente.',
             links: [
               { label: 'Guía Repsol', href: food.tentempieRepsol, ghost: true },
               { label: 'HappyCow', href: food.tentempieHappyCow, ghost: true },
+              { label: 'Web oficial y contacto', href: food.tentempieWeb, ghost: true },
             ],
           },
         ],
@@ -147,7 +151,7 @@ export const infoBlocks: InfoBlock[] = [
         id: 'points-batch',
         heading: '2. Los {n} puntos, de golpe, en Organic Maps',
         body: [
-          'Solo llevan pin los inicios que salen del GPX oficial o de coordenadas publicadas. El resto de fichas explica cómo llegar, pero no inventa un punto.',
+          'Los pines salen de GPX oficiales o coordenadas publicadas, incluido el edificio del Centro de Interpretación (no su aparcamiento). El resto de fichas explica cómo llegar, pero no inventa un punto.',
         ],
         links: [{ label: 'Instalar Organic Maps', href: 'https://omaps.app/get' }],
         widget: 'puntos',
@@ -173,8 +177,10 @@ export const infoBlocks: InfoBlock[] = [
         links: [
           { label: 'GPX SL-CC 33 Nogaleas', href: sources.cc33Gpx, ghost: true },
           { label: 'GPX SL-CC 32 Caozo', href: sources.cc32Gpx, ghost: true },
+          { label: 'GPX SL-CC 34 Papúos', href: sources.cc34Gpx, ghost: true },
+          { label: 'Los Castaños · ficha y track FEXME / REDEX', href: sources.cc35Redex, ghost: true },
         ],
-        note: 'El GPX del SL-CC 35 (Los Castaños) no descargaba desde la ficha oficial al preparar la guía. Para Los Pilones usad la variante corta, no un track de la circular de 16 km.',
+        note: 'REDEX enlaza un track alternativo de Los Castaños; comprobad que descarga antes de salir. Los Pilones son unos 5 km i/v desde el Centro de Interpretación; no importéis la circular de 16 km para ese plan.',
       },
       {
         id: 'checklist',
