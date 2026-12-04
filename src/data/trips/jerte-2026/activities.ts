@@ -17,11 +17,17 @@ export const sources = {
   cc34: 'https://valledeljerte.net/valledeljerte/sendero-cc34.php',
   cc34Gpx: 'https://valledeljerte.net/valledeljerte/gpx/SL-CC-34-Puente-los-Papuos.gpx',
   cc35: 'https://www.valledeljerte.net/valledeljerte/sendero-cc35.php',
+  cc35Redex: 'https://extremadurarural.es/recurso/11501/',
+  cc35Track: 'https://geoportal.redex.org/storage/media/54a367d629152b720749e187b3eaa11b/1981c4ff735c5d797624825a6fa7343919167d51.gpx',
   cc32: 'https://valledeljerte.net/valledeljerte/sendero-cc32.php',
   cc32Gpx: 'https://valledeljerte.net/valledeljerte/gpx/SL-CC-32-Cascada-del-Caozo.gpx',
   caozoEfc: 'https://extremadurafilmcommission.es/portfolio/cascada-del-caozo/',
   otonoCelta: 'https://www.bandomovil.com/casasdelcastanar/1688730/0',
-  pilones: 'https://www.spain.info/es/rutas-senderismo/ruta-garganta-de-los-infiernos-senderismo-espana/',
+  pilones: 'https://www.spain.info/es/rutas-senderismo/garganta-de-los-infiernos-senderismo-espana/',
+  pilonesSenditur: 'https://www.senditur.com/es/ruta/garganta-de-los-infiernos/',
+  pilonesCentro: 'https://mapcarta.com/es/W334538487',
+  chorreroTrack: 'https://es.wikiloc.com/rutas-senderismo/mirador-del-chorrero-de-la-virgen-y-los-pilones-desde-centro-de-interpretacion-182091690',
+  perrosRutas: 'https://assets.destinoanimal.com/blog/senderismo-con-perros/rutas-senderismo-con-perro-valle-del-jerte',
   chorrero: 'https://www.spain.info/es/rutas-senderismo/garganta-de-los-infiernos-senderismo-espana/',
   doe: 'https://doe.juntaex.es/pdfs/doe/2025/2410o/25050175.pdf',
   cabezuela: 'https://www.vallejerterural.es/index.php/actividades/valle-del-jerte/valle-del-jerte/cabezuela-del-valle',
@@ -77,8 +83,15 @@ const caozoFall: Place = {
   note: 'Coordenadas publicadas por la Extremadura Film Commission.',
 }
 
+const pilonesCentro: Place = {
+  name: 'Centro de Interpretación · Garganta de los Infiernos',
+  lat: 40.20584,
+  lng: -5.77196,
+  note: 'Edificio cartografiado en OpenStreetMap (Mapcarta), no pin del aparcamiento.',
+}
+
 const pilonesCrossing =
-  'Los Chozos se anuncia «justo a la entrada de la Reserva Natural», así que el plan se puede hacer sin mover el coche. **Pero no hemos podido comprobar si hay paso de peatones en la N-110**: OpenStreetMap no respondió al preparar la guía y ninguna fuente lo menciona. Hasta que lo confirméis en recepción o lo veáis in situ, no lo damos por «a pie»: si no hay paso claro, id en coche al aparcamiento del Centro de Interpretación.'
+  'Los Chozos está cerca de la entrada de la Reserva, pero **no está confirmado un acceso peatonal seguro desde el alojamiento**. Preguntad en recepción; si no hay paso seguro, id en coche al aparcamiento señalizado del Centro de Interpretación. El recorrido a pie se mide desde el centro, no desde Los Chozos.'
 
 export const activities: Activity[] = [
   {
@@ -99,32 +112,42 @@ export const activities: Activity[] = [
       note: pilonesCrossing,
     },
     stats: {
+      distanceKm: 5,
+      distanceNote: 'i/v desde el centro',
+      hours: '≈1 h 40–2 h, sin paradas largas',
       extra: [
         { label: 'Recorrido', value: 'Lineal, ida y vuelta' },
-        { label: 'Distancia', value: '5 km i/v o 5 km solo ida: sin confirmar' },
+        { label: 'Dificultad', value: 'Baja; subida con escalones' },
       ],
     },
-    lede: 'La sugerencia principal para el **lunes 7 por la mañana**: la variante corta y lineal, de ida y vuelta, desde la entrada de la Garganta de los Infiernos hasta las pozas de granito de Los Pilones. Es el plan que el propio alojamiento recomienda y el único que puede salir prácticamente desde la puerta.',
+    lede: 'La sugerencia principal para el **lunes 7 por la mañana**: la variante corta y lineal, de ida y vuelta, desde la entrada de la Garganta de los Infiernos hasta las pozas de granito de Los Pilones. Es el plan que recomienda el alojamiento; el acceso andando desde Los Chozos sigue por confirmar.',
     access: [
       'Inicio: **entrada de la Reserva / aparcamiento del Centro de Interpretación**, que la Oficina de Turismo de Jerte sitúa a unos 2 km del pueblo en dirección a Plasencia. El Plan Rector de la Reserva recomienda pasar por el centro antes de la visita.',
       pilonesCrossing,
     ],
-    accessNote: 'Sin pin: no hay una coordenada publicada del aparcamiento o del centro que podamos contrastar.',
+    accessNote: 'Pin del edificio del Centro de Interpretación; seguir los carteles de aparcamiento, no conducir hasta el pin necesariamente.',
     route: [
       'Desde la entrada, seguir la señalización hacia **Los Pilones**.',
       'Llegar a las pozas, mirar desde la orilla y volver por el mismo camino.',
     ],
-    routeNote: '**La distancia no cuadra entre fuentes.** Según la ficha de Turespaña que nos pasasteis, la variante corta son unos 5 km de ida y vuelta, pero esa página bloquea la lectura automática. La Oficina de Turismo de Jerte publica un bloque «Salida desde el Centro de Interpretación: lineal, 5 km solo ida, 1 h 15, dificultad baja», y por cómo está maquetada la página no se puede asegurar si es de Los Pilones. Contad con el peor caso (10 km en total) y recortad con el Chorrero si hace falta. **No uséis como track la circular de unos 16 km.**',
+    routeNote: '**Confirmado: 2,5 km por sentido (5 km ida y vuelta)** según Turespaña y Senditur, que estima 50 min de ida. Reservad unas 2 h más paradas; el sendero arranca en subida con escalones. Aparcamiento, desvíos y paseos junto a las pozas pueden añadir distancia. **No confundáis esta variante con la circular larga ni con la prolongación a Puente Nuevo.**',
     sections: [
+      startSection(
+        ['Inicio detrás del Centro de Interpretación; el pin corresponde al edificio, no al aparcamiento.'],
+        [source('Mapa del Centro de Interpretación', sources.pilonesCentro), source('Descripción del sendero', sources.pilonesSenditur)],
+        pilonesCentro,
+      ),
       {
         heading: 'Fuentes',
         body: [
           'Desde Jerte pueblo la oficina de turismo da 4 km solo ida (1 h, moderada), saliendo del puente largo junto al parque El Nogalón. Es otra salida, no la del alojamiento.',
+          'El desvío al Chorrero está documentado por Senditur; la distancia orientativa procede de un track de senderistas.',
           'Las normas de perros y baño son del Plan Rector de Uso y Gestión de la Reserva (Orden de 5-12-2025, DOE n.º 241 del 16-12-2025), apartados 5.7.2 y 5.7.4.',
         ],
         links: [
-          source('Turespaña (sin verificar)', sources.pilones),
+          source('Turespaña · 5 km ida y vuelta', sources.pilones),
           source('Turismo de Jerte', sources.turismoJerte),
+          source('Track de referencia del Chorrero', sources.chorreroTrack),
           source('DOE · normas de la Reserva', sources.doe),
         ],
       },
@@ -137,13 +160,14 @@ export const activities: Activity[] = [
         summary: [
           'Mismo inicio que Los Pilones, dando la vuelta en el **mirador del Chorrero de la Virgen**. Sirve para el día en que la ruta completa se hace larga, el suelo está mojado o Circe va cansada.',
         ],
-        note: '**Sin verificar:** distancia, tiempo y desvío hacia el mirador. La ficha de Turespaña que lo describe bloquea la lectura automática y no la pudimos abrir. Seguid la señalización en el sitio.',
+        stats: { distanceKm: 3, distanceNote: 'i/v aproximada' },
+        note: 'Senditur describe el desvío en subida antes de Los Pilones. Un track de senderistas sitúa el mirador a unos 1,5 km del centro (unos 3 km i/v); cifra orientativa, no medición oficial. Seguid la señalización y dad la vuelta en el mirador.',
       },
     ],
     companion: [
       { kind: 'correa', text: 'Toda la ruta es Reserva Natural: animales «adecuadamente sujetos y controlados» (DOE, §5.7.2).' },
       { kind: 'correa', text: 'Los Pilones es zona de baño: Circe **sujeta y sin entrar al agua** (DOE, §5.7.4).' },
-      { kind: 'sin-verificar', text: 'Cruce peatonal de la N-110 desde el alojamiento, distancia exacta de la variante corta y datos del Chorrero de la Virgen.' },
+      { kind: 'sin-verificar', text: 'Acceso peatonal seguro desde Los Chozos; estado del sendero y del mirador estos días.' },
       { kind: 'terreno', text: 'N-110 entre el alojamiento y la entrada: tráfico rápido y sin garantía de paso. Granito pulido y escalones junto al agua, que en diciembre resbalan. Puente festivo: más gente en el aparcamiento y en las pozas.' },
     ],
     affinities: [
@@ -308,13 +332,13 @@ export const activities: Activity[] = [
     sections: [
       startSection(
         ['El pin es el **primer punto del GPX oficial**, en la desembocadura de la garganta, a pie de Navaconcejo.'],
-        [source('Ficha oficial', sources.cc33), source('GPX oficial', sources.cc33Gpx)],
+        [source('Ficha oficial', sources.cc33), source('GPX oficial', sources.cc33Gpx), source('Referencia no oficial con perros', sources.perrosRutas)],
         nogaleasStart,
       ),
     ],
     companion: [
       { kind: 'correa', text: 'Correa al salir del pueblo y al cruzar la carretera vecinal.' },
-      { kind: 'sin-verificar', text: 'La ficha oficial no dice nada de perros, ni a favor ni en contra.' },
+      { kind: 'sin-verificar', text: 'Destino Animal recoge esta ruta para senderismo con perro; la ficha oficial no confirma normas específicas. Respetad los carteles y llevad correa.' },
       { kind: 'terreno', text: 'Escalones y zigzag pegados al torrente: mojados resbalan, y en algún escalón Circe puede necesitar ayuda. Es la ficha con peor terreno para ella.' },
     ],
     affinities: [
@@ -354,7 +378,7 @@ export const activities: Activity[] = [
     sections: [
       startSection(
         ['El pin es el **primer punto del GPX oficial**, en Valdastillas, sobre la carretera de la Agrupación de Cooperativas.'],
-        [source('Ficha oficial', sources.cc32), source('GPX oficial', sources.cc32Gpx)],
+        [source('Ficha oficial', sources.cc32), source('GPX oficial', sources.cc32Gpx), source('Referencia no oficial con perros', sources.perrosRutas)],
         caozoStart,
       ),
     ],
@@ -373,7 +397,7 @@ export const activities: Activity[] = [
     ],
     companion: [
       { kind: 'correa', text: 'En los tramos de carretera de la circular, correa siempre.' },
-      { kind: 'sin-verificar', text: 'Ninguna de las dos fuentes dice nada de perros.' },
+      { kind: 'sin-verificar', text: 'Destino Animal recoge esta ruta para senderismo con perro; no hay autorización específica publicada en las fichas oficiales. Respetad los carteles.' },
       { kind: 'terreno', text: 'Junto al salto, el granito está mojado: el agua cae más de 30 m. Pista final estrecha para el coche y aparcamiento escaso: en puente puede haber cola.' },
     ],
   },
@@ -390,7 +414,8 @@ export const activities: Activity[] = [
     tags: ['Circular', 'Castaños centenarios', 'Dificultad baja'],
     fromBase: { mode: 'coche', time: '≈27 min · 26 km', note: 'Medido hasta el centro del pueblo: el inicio no tiene pin.' },
     stats: {
-      distanceKm: 4.5,
+      distanceKm: 5.2,
+      distanceNote: 'FEXME / REDEX',
       ascentM: 250,
       hours: '1 h 30',
       driveMin: 27,
@@ -410,14 +435,14 @@ export const activities: Activity[] = [
       startSection(
         [
           'La ficha oficial sitúa el arranque en «la zona más alta de Casas del Castañar».',
-          '**Sin pin:** el GPX que enlaza la ficha oficial no descargaba al preparar la guía (devuelve la web, no el track), así que no ponemos una coordenada sacada de otra parte.',
+          'REDEX publica una ficha de FEXME con track alternativo y 5,2 km de recorrido circular; la ficha del valle da 4,5 km y 1 h 30. Contad con 5,2 km. No se ha podido leer el GPX para verificar el pin de inicio.',
         ],
-        [source('Ficha oficial', sources.cc35)],
+        [source('Ficha del valle', sources.cc35), source('Ficha y track FEXME / REDEX', sources.cc35Redex), source('GPX alternativo (descarga sin comprobar)', sources.cc35Track), source('Referencia no oficial con perros', sources.perrosRutas)],
       ),
     ],
     companion: [
       { kind: 'correa', text: 'Salida y llegada por calles del pueblo y caminos cementados entre fincas: correa ahí.' },
-      { kind: 'sin-verificar', text: 'La ficha oficial no dice nada de perros. Sin track oficial descargable.' },
+      { kind: 'sin-verificar', text: 'Un artículo de Destino Animal recomienda esta ruta con perro, pero no es una autorización oficial. Respetad la señalización y las zonas de raíces protegidas.' },
       { kind: 'terreno', text: 'El domingo 6 el pueblo está de fiesta: a las 9:00 sale una ruta guiada del Ayuntamiento, así que puede coincidir gente en los caminos.' },
     ],
     affinities: [
