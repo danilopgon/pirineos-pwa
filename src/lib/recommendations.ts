@@ -4,22 +4,9 @@ import type {
   PlannedDayState,
   RankedSuggestion,
   SuggestionReason,
+  TripDay,
 } from '../data/types'
-
-export const nearbyAreas: NearbyAreas = {
-  benasque: ['llanos-hospital', 'estos', 'cerler', 'solano'],
-  'llanos-hospital': ['benasque'],
-  estos: ['benasque'],
-  cerler: ['benasque', 'solano'],
-  solano: ['benasque', 'cerler', 'ribagorza'],
-  ribagorza: ['solano', 'boi'],
-  boi: ['ribagorza', 'llauset'],
-  ainsa: ['anisclo', 'bielsa-chistau'],
-  anisclo: ['ainsa', 'pineta'],
-  pineta: ['anisclo', 'bielsa-chistau'],
-  'bielsa-chistau': ['ainsa', 'pineta'],
-  llauset: ['boi'],
-}
+import { eventFitsDay } from './days'
 
 const MAX_RESULTS = 10
 const MIN_SCORE = 8
@@ -30,9 +17,17 @@ interface ScoredReason {
   priority: number
 }
 
+export interface RankingContext {
+  /** Zonas cercanas del viaje; una zona sin entrada no tiene vecinas. */
+  nearbyAreas?: NearbyAreas
+  /** Dia que se prepara: decide eventos con fecha y sugerencias de dia. */
+  tripDay?: TripDay
+}
+
 export function rankActivitySuggestions(
   activities: readonly Activity[],
   day: Readonly<PlannedDayState>,
+  { nearbyAreas = {}, tripDay }: RankingContext = {},
 ): RankedSuggestion[] {
   const byId = new Map(activities.map((activity) => [activity.id, activity]))
   const planned = day.activityIds.flatMap((id) => {
@@ -71,14 +66,22 @@ export function rankActivitySuggestions(
 
   return activities
     .filter((activity) => !excluded.has(activity.id))
+    // Un evento con fecha nunca se sugiere fuera de su dia.
+    .filter((activity) => !activity.event || eventFitsDay(activity.event, tripDay))
     .map((activity): RankedSuggestion => {
       const evidence: ScoredReason[] = []
       let score = 0
       const affinityWeight = affinities.get(activity.id)
       const sameArea = areas.has(activity.area)
       const nearby = !sameArea && planned.some((current) => (
-        nearbyAreas[current.area].includes(activity.area)
+        nearbyAreas[current.area]?.includes(activity.area) ?? false
       ))
+      const suggestedToday = Boolean(tripDay && activity.suggestedDayIds?.includes(tripDay.id))
+
+      if (suggestedToday) {
+        score += 14
+        evidence.push({ key: 'suggested-day', value: 14, priority: -1 })
+      }
 
       if (affinityWeight) {
         const value = 15 + affinityWeight * 3
@@ -93,7 +96,7 @@ export function rankActivitySuggestions(
         evidence.push({ key: 'nearby', value: 8, priority: 2 })
       }
 
-      const hasGeographicEvidence = Boolean(affinityWeight || sameArea || nearby)
+      const hasGeographicEvidence = Boolean(affinityWeight || sameArea || nearby || suggestedToday)
       if (planned.length && !hasGeographicEvidence) score -= 100
 
       if (activity.duration === 'corta') {

@@ -1,4 +1,4 @@
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 
 type View = 'today' | 'explore' | 'info'
 

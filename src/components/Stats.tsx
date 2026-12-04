@@ -1,6 +1,6 @@
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type { Stats as StatsData } from '../data/types'
-import { md } from '../lib/content'
+import { useTripContent } from '../hooks/tripContext'
 import { statCells } from '../lib/format'
 
 /**
@@ -8,6 +8,7 @@ import { statCells } from '../lib/format'
  * lo que un lector de pantalla tiene que emparejar.
  */
 export function StatsGrid({ stats }: { stats: StatsData }) {
+  const { md } = useTripContent()
   const cells = statCells(stats)
   if (!cells.length) return null
 

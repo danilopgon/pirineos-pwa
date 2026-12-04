@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type {
   Activity,
   ActivityId,
+  NearbyAreas,
   PlannedDayState,
   TripDay,
   TripDayId,
   TripState,
 } from '../data/types'
+import { dayState } from '../hooks/useTripState'
+import { dayName, eventFitsDay, eventText } from '../lib/days'
 import { rankActivitySuggestions } from '../lib/recommendations'
 import { ActivityCard } from './ActivityCard'
 import { ActivityDetail } from './ActivityDetail'
@@ -18,6 +21,7 @@ export const VISIBLE_SUGGESTIONS = 2
 interface TodayViewProps {
   activities: readonly Activity[]
   days: readonly TripDay[]
+  nearbyAreas: NearbyAreas
   state: TripState
   onSelectDay: (dayId: TripDayId) => void
   onAdd: (dayId: TripDayId, activityId: ActivityId) => void
@@ -30,6 +34,7 @@ interface TodayViewProps {
 interface PlannedActivityRowProps {
   activity: Activity
   day: PlannedDayState
+  tripDay?: TripDay
   onToggleDone: (activity: Activity, isDone: boolean) => void
   onRemove: (activity: Activity) => void
   onSelectVariant: (activity: Activity, variantId: string) => void
@@ -39,6 +44,7 @@ interface PlannedActivityRowProps {
 function PlannedActivityRow({
   activity,
   day,
+  tripDay,
   onToggleDone,
   onRemove,
   onSelectVariant,
@@ -60,6 +66,11 @@ function PlannedActivityRow({
           activity.areaLabel,
           labels.activity.durations[activity.duration],
         )}</p>
+        {activity.event && !eventFitsDay(activity.event, tripDay) && (
+          <p className="planned-activity__warning">
+            {labels.today.eventOtherDay(eventText(activity.event))}
+          </p>
+        )}
       </div>
 
       {activity.variants?.length ? (
@@ -116,6 +127,7 @@ function PlannedActivityRow({
 export function TodayView({
   activities,
   days,
+  nearbyAreas,
   state,
   onSelectDay,
   onAdd,
@@ -130,14 +142,14 @@ export function TodayView({
   const [removedActivity, setRemovedActivity] = useState<{
     activity: Activity
     dayId: TripDayId
-    dayIndex: number
+    dayLabel: string
     isDone: boolean
     variantId?: string
   }>()
   const currentDay = days.find((day) => day.id === state.currentDayId) ?? days[0]
   const currentDayId = currentDay?.id ?? state.currentDayId
-  const currentDayIndex = currentDay?.index ?? 1
-  const day = state.days[currentDayId]
+  const currentDayLabel = currentDay ? dayName(currentDay) : labels.dayName(1)
+  const day = dayState(state, currentDayId)
   const activitiesById = useMemo(
     () => new Map(activities.map((activity) => [activity.id, activity])),
     [activities],
@@ -147,8 +159,8 @@ export function TodayView({
     return activity ? [activity] : []
   })
   const suggestions = useMemo(
-    () => rankActivitySuggestions(activities, day),
-    [activities, day],
+    () => rankActivitySuggestions(activities, day, { nearbyAreas, tripDay: currentDay }),
+    [activities, day, nearbyAreas, currentDay],
   )
   const visibleSuggestions = showAllSuggestions
     ? suggestions
@@ -162,29 +174,29 @@ export function TodayView({
 
   const addActivity = (activity: Activity) => {
     onAdd(currentDayId, activity.id)
-    announce(labels.today.addedAnnouncement(activity.title, currentDayIndex))
+    announce(labels.today.addedAnnouncement(activity.title, currentDayLabel))
   }
 
   const removeActivity = (activity: Activity) => {
     setRemovedActivity({
       activity,
       dayId: currentDayId,
-      dayIndex: currentDayIndex,
+      dayLabel: currentDayLabel,
       isDone: day.completedActivityIds.includes(activity.id),
       variantId: day.selectedVariantIds[activity.id],
     })
     onRemove(currentDayId, activity.id)
-    setAnnouncement(labels.today.removedAnnouncement(activity.title, currentDayIndex))
+    setAnnouncement(labels.today.removedAnnouncement(activity.title, currentDayLabel))
   }
 
   const undoRemove = () => {
     if (!removedActivity) return
-    const { activity, dayId, dayIndex, isDone, variantId } = removedActivity
+    const { activity, dayId, dayLabel, isDone, variantId } = removedActivity
     onAdd(dayId, activity.id)
     if (variantId) onSelectVariant(dayId, activity.id, variantId)
     if (isDone) onToggleDone(dayId, activity.id)
     setRemovedActivity(undefined)
-    setAnnouncement(labels.today.restoredAnnouncement(activity.title, dayIndex))
+    setAnnouncement(labels.today.restoredAnnouncement(activity.title, dayLabel))
   }
 
   const selectVariant = (activity: Activity, variantId: string) => {
@@ -200,16 +212,16 @@ export function TodayView({
         <DaySelector
           days={days}
           currentDayId={currentDayId}
-          onSelectDay={(dayId, dayIndex) => {
+          onSelectDay={(dayId, tripDay) => {
             onSelectDay(dayId)
             setShowAllSuggestions(false)
-            announce(labels.today.daySelectedAnnouncement(dayIndex))
+            announce(labels.today.daySelectedAnnouncement(dayName(tripDay)))
           }}
         />
       </header>
 
       <section className="today-view__plan" aria-labelledby="today-plan-heading">
-        <h3 id="today-plan-heading">{labels.today.dayPlan(currentDayIndex)}</h3>
+        <h3 id="today-plan-heading">{labels.today.dayPlan(currentDayLabel)}</h3>
         {plannedActivities.length ? (
           <>
             <h4>{labels.today.plannedHeading}</h4>
@@ -218,6 +230,7 @@ export function TodayView({
                 <PlannedActivityRow
                   activity={activity}
                   day={day}
+                  tripDay={currentDay}
                   key={activity.id}
                   onToggleDone={(selectedActivity, isDone) => {
                     onToggleDone(currentDayId, selectedActivity.id)
@@ -251,7 +264,7 @@ export function TodayView({
               <li className="today-suggestion" key={activity.id}>
                 <ActivityCard
                   activity={activity}
-                  currentDayIndex={currentDayIndex}
+                  currentDayLabel={currentDayLabel}
                   headingLevel="h4"
                   isAdded={addedActivityIds.has(activity.id)}
                   onAdd={() => addActivity(activity)}
@@ -308,7 +321,7 @@ export function TodayView({
       {openActivity && (
         <ActivityDetail
           activity={openActivity}
-          currentDayIndex={currentDayIndex}
+          currentDayLabel={currentDayLabel}
           isAdded={addedActivityIds.has(openActivity.id)}
           selectedVariantId={day.selectedVariantIds[openActivity.id]}
           onAdd={() => addActivity(openActivity)}

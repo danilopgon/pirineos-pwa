@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
-import { labels, trip } from '../data/trip'
+import { labels } from '../data/labels'
 import type { Link, Place } from '../data/types'
 import { useIsOnline } from '../hooks/onlineContext'
-import { md } from '../lib/content'
+import { useTripContent } from '../hooks/tripContext'
 import { drivingUrl, organicMapsUrl, placeUrl } from '../lib/links'
 import { fill } from '../lib/markup'
 
 export function Paragraphs({ items }: { items?: string[] }) {
+  const { md } = useTripContent()
   if (!items?.length) return null
   return (
     <>
@@ -18,6 +19,7 @@ export function Paragraphs({ items }: { items?: string[] }) {
 }
 
 export function Bullets({ items }: { items?: string[] }) {
+  const { md } = useTripContent()
   if (!items?.length) return null
   return (
     <ul>
@@ -29,6 +31,7 @@ export function Bullets({ items }: { items?: string[] }) {
 }
 
 export function Steps({ items }: { items: string[] }) {
+  const { md } = useTripContent()
   return (
     <ol>
       {items.map((text, i) => (
@@ -39,11 +42,13 @@ export function Steps({ items }: { items: string[] }) {
 }
 
 export function Note({ text }: { text?: string }) {
+  const { md } = useTripContent()
   if (!text) return null
   return <p className="note">{md(text)}</p>
 }
 
 export function Mini({ items }: { items: string[] }) {
+  const { md } = useTripContent()
   if (!items.length) return null
   return (
     <ul className="mini">
@@ -145,6 +150,7 @@ export function DriveButton({
   ghost?: boolean
   small?: boolean
 }) {
+  const { trip } = useTripContent()
   return (
     <LinkButton
       label={label ?? `${labels.maps.routeTo} ${place.name}`}

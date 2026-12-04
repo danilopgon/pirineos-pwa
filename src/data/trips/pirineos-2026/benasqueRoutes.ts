@@ -1,5 +1,5 @@
-import { trip } from './trip'
-import type { Activity, ActivitySection, Place } from './types'
+import { trip } from './content'
+import type { Activity, ActivitySection, Place } from '../../types'
 
 const sources = {
   tresBarrancos: 'https://visor.montanasegura.com/ruta/ficha/37',

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type {
   Activity,
   ActivityCategory,
@@ -7,6 +7,7 @@ import type {
   TripDay,
   TripDayId,
 } from '../data/types'
+import { dayName } from '../lib/days'
 import { ActivityCard } from './ActivityCard'
 import { ActivityDetail } from './ActivityDetail'
 import { DaySelector } from './DaySelector'
@@ -26,7 +27,7 @@ interface ExploreViewProps {
   days: readonly TripDay[]
   currentDayId: TripDayId
   addedActivityIds: readonly ActivityId[]
-  plannedDayIndexesByActivity?: Readonly<Record<ActivityId, readonly number[] | undefined>>
+  plannedDaysByActivity?: Readonly<Record<ActivityId, readonly string[] | undefined>>
   selectedVariantIds?: Readonly<Record<ActivityId, string | undefined>>
   onSelectDay: (dayId: TripDayId) => void
   onAdd: (activityId: ActivityId) => void
@@ -39,7 +40,7 @@ export function ExploreView({
   days,
   currentDayId,
   addedActivityIds,
-  plannedDayIndexesByActivity = {},
+  plannedDaysByActivity = {},
   selectedVariantIds = {},
   onSelectDay,
   onAdd,
@@ -51,8 +52,12 @@ export function ExploreView({
   const [openActivity, setOpenActivity] = useState<Activity>()
   const [announcement, setAnnouncement] = useState('')
   const currentDay = days.find((day) => day.id === currentDayId) ?? days[0]
-  const currentDayIndex = currentDay?.index ?? 1
+  const currentDayLabel = currentDay ? dayName(currentDay) : labels.dayName(1)
   const added = useMemo(() => new Set(addedActivityIds), [addedActivityIds])
+  // Solo las categorias que el viaje usa: sin filtros que devuelvan vacio.
+  const filters = categoryFilters.filter((filter) => (
+    filter === 'all' || activities.some((activity) => activity.category === filter)
+  ))
   const visibleActivities = activities.filter((activity) => {
     const matchesCategory = category === 'all' || activity.category === category
     const matchesEffort = !easyOnly || activity.effort === 'muy-bajo' || activity.effort === 'bajo'
@@ -66,7 +71,7 @@ export function ExploreView({
     onAdd(activityId)
     const activity = activities.find((candidate) => candidate.id === activityId)
     if (activity) {
-      setAnnouncement(labels.today.addedAnnouncement(activity.title, currentDayIndex))
+      setAnnouncement(labels.today.addedAnnouncement(activity.title, currentDayLabel))
     }
   }
 
@@ -74,7 +79,7 @@ export function ExploreView({
     onRemove(activityId)
     const activity = activities.find((candidate) => candidate.id === activityId)
     if (activity) {
-      setAnnouncement(labels.today.removedAnnouncement(activity.title, currentDayIndex))
+      setAnnouncement(labels.today.removedAnnouncement(activity.title, currentDayLabel))
     }
   }
 
@@ -82,13 +87,13 @@ export function ExploreView({
     <section className="explore-view" aria-labelledby={headingId}>
       <h2 className="visually-hidden" id={headingId}>{labels.catalogue.heading}</h2>
       <div className="explore-view__day">
-        <p>{labels.catalogue.currentDay(currentDayIndex)}</p>
+        <p>{labels.catalogue.currentDay(currentDay?.name ?? String(currentDay?.index ?? 1))}</p>
         <DaySelector
           days={days}
           currentDayId={currentDayId}
-          onSelectDay={(dayId, dayIndex) => {
+          onSelectDay={(dayId, tripDay) => {
             onSelectDay(dayId)
-            setAnnouncement(labels.today.daySelectedAnnouncement(dayIndex))
+            setAnnouncement(labels.today.daySelectedAnnouncement(dayName(tripDay)))
           }}
         />
       </div>
@@ -96,7 +101,7 @@ export function ExploreView({
       <fieldset className="explore-filters" aria-labelledby={filtersId}>
         <legend id={filtersId}>{labels.catalogue.filtersHeading}</legend>
         <div className="explore-filters__categories">
-          {categoryFilters.map((filter) => (
+          {filters.map((filter) => (
             <button
               type="button"
               className="btn ghost"
@@ -125,9 +130,9 @@ export function ExploreView({
             <li key={activity.id}>
               <ActivityCard
                 activity={activity}
-                currentDayIndex={currentDayIndex}
+                currentDayLabel={currentDayLabel}
                 isAdded={added.has(activity.id)}
-                plannedDayIndexes={plannedDayIndexesByActivity[activity.id] ?? []}
+                plannedDays={plannedDaysByActivity[activity.id] ?? []}
                 onAdd={addActivity}
                 onRemove={removeActivity}
                 onOpen={setOpenActivity}
@@ -145,9 +150,9 @@ export function ExploreView({
       {openActivity && (
         <ActivityDetail
           activity={openActivity}
-          currentDayIndex={currentDayIndex}
+          currentDayLabel={currentDayLabel}
           isAdded={added.has(openActivity.id)}
-          plannedDayIndexes={plannedDayIndexesByActivity[openActivity.id] ?? []}
+          plannedDays={plannedDaysByActivity[openActivity.id] ?? []}
           selectedVariantId={selectedVariantIds[openActivity.id]}
           onAdd={addActivity}
           onRemove={removeActivity}
