@@ -1,38 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
-import { activities } from '../data/catalogue'
 import type {
   Activity,
   ActivityId,
   PlannedDayState,
+  Trip,
   TripDayId,
   TripState,
 } from '../data/types'
+import { todayIso } from '../lib/days'
 
-const KEY = 'pirineos:estado:v2'
-const DAY_IDS: readonly TripDayId[] = ['d1', 'd2', 'd3', 'd4', 'd5']
-
-function emptyDay(): PlannedDayState {
+export function emptyDay(): PlannedDayState {
   return { activityIds: [], completedActivityIds: [], selectedVariantIds: {} }
 }
 
-export function createInitialTripState(): TripState {
+/** El dia guardado o uno vacio: los dias los define cada viaje. */
+export function dayState(state: TripState, dayId: TripDayId): PlannedDayState {
+  return state.days[dayId] ?? emptyDay()
+}
+
+/** Primer dia, o el de hoy si el viaje tiene fechas y estamos dentro. */
+function defaultDayId(trip: Trip, today = todayIso()): TripDayId {
+  return trip.days.find((day) => day.date === today)?.id ?? trip.days[0]?.id ?? ''
+}
+
+export function createInitialTripState(trip: Trip, today?: string): TripState {
   return {
-    currentDayId: 'd1',
-    days: {
-      d1: emptyDay(),
-      d2: emptyDay(),
-      d3: emptyDay(),
-      d4: emptyDay(),
-      d5: emptyDay(),
-    },
+    currentDayId: defaultDayId(trip, today),
+    days: Object.fromEntries(trip.days.map((day) => [day.id, emptyDay()])),
   }
 }
-
-function isDayId(value: unknown): value is TripDayId {
-  return typeof value === 'string' && DAY_IDS.includes(value as TripDayId)
-}
-
-const activitiesById = new Map(activities.map((activity) => [activity.id, activity]))
 
 function stringItems(value: unknown): string[] {
   return Array.isArray(value)
@@ -40,7 +36,10 @@ function stringItems(value: unknown): string[] {
     : []
 }
 
-function parsePlannedDay(value: unknown): PlannedDayState {
+function parsePlannedDay(
+  value: unknown,
+  activitiesById: ReadonlyMap<ActivityId, Activity>,
+): PlannedDayState {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return emptyDay()
   const day = value as Partial<PlannedDayState>
   const activityIds = [...new Set(
@@ -64,32 +63,37 @@ function parsePlannedDay(value: unknown): PlannedDayState {
   return { activityIds, completedActivityIds, selectedVariantIds }
 }
 
-export function parseTripState(raw: string | null): TripState {
-  if (!raw) return createInitialTripState()
+/**
+ * Lee el estado contra el catalogo del viaje: ids de otro viaje, dias que no
+ * existen o variantes ajenas se descartan, asi que nada se mezcla.
+ */
+export function parseTripState(raw: string | null, trip: Trip): TripState {
+  if (!raw) return createInitialTripState(trip)
 
   try {
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return createInitialTripState()
+      return createInitialTripState(trip)
     }
 
     const candidate = parsed as Partial<TripState>
     const days = candidate.days && typeof candidate.days === 'object' && !Array.isArray(candidate.days)
       ? candidate.days as Partial<Record<TripDayId, unknown>>
       : {}
+    const activitiesById = new Map(trip.activities.map((activity) => [activity.id, activity]))
+    const validDay = trip.days.some((day) => day.id === candidate.currentDayId)
 
     return {
-      currentDayId: isDayId(candidate.currentDayId) ? candidate.currentDayId : 'd1',
-      days: {
-        d1: parsePlannedDay(days.d1),
-        d2: parsePlannedDay(days.d2),
-        d3: parsePlannedDay(days.d3),
-        d4: parsePlannedDay(days.d4),
-        d5: parsePlannedDay(days.d5),
-      },
+      currentDayId: validDay && typeof candidate.currentDayId === 'string'
+        ? candidate.currentDayId
+        : trip.days[0]?.id ?? '',
+      days: Object.fromEntries(trip.days.map((day) => [
+        day.id,
+        parsePlannedDay(days[day.id], activitiesById),
+      ])),
     }
   } catch {
-    return createInitialTripState()
+    return createInitialTripState(trip)
   }
 }
 
@@ -102,7 +106,7 @@ export function addActivityState(
   dayId: TripDayId,
   activityId: ActivityId,
 ): TripState {
-  const day = state.days[dayId]
+  const day = dayState(state, dayId)
   if (day.activityIds.includes(activityId)) return state
 
   return {
@@ -119,7 +123,7 @@ export function removeActivityState(
   dayId: TripDayId,
   activityId: ActivityId,
 ): TripState {
-  const day = state.days[dayId]
+  const day = dayState(state, dayId)
   if (!day.activityIds.includes(activityId)) return state
 
   const selectedVariantIds = { ...day.selectedVariantIds }
@@ -143,7 +147,7 @@ export function toggleActivityDoneState(
   dayId: TripDayId,
   activityId: ActivityId,
 ): TripState {
-  const day = state.days[dayId]
+  const day = dayState(state, dayId)
   if (!day.activityIds.includes(activityId)) return state
 
   const completedActivityIds = day.completedActivityIds.includes(activityId)
@@ -166,7 +170,7 @@ export function selectActivityVariantState(
   variantId: string,
   activities: readonly Activity[],
 ): TripState {
-  const day = state.days[dayId]
+  const day = dayState(state, dayId)
   if (!day.activityIds.includes(activityId)) return state
 
   const activity = activities.find((candidate) => candidate.id === activityId)
@@ -190,36 +194,54 @@ interface Loaded {
   storageOk: boolean
 }
 
-function read(): Loaded {
+/**
+ * Migracion de una sola via: si el viaje aun no tiene estado propio y existe
+ * su clave antigua en este mismo origen, se copia. Nunca pisa un estado ya
+ * guardado ni borra la copia vieja.
+ */
+export function readTripState(trip: Trip, storage: Storage): TripState {
+  const current = storage.getItem(trip.storageKey)
+  if (current !== null || !trip.legacyStorageKey) return parseTripState(current, trip)
+
+  const legacy = storage.getItem(trip.legacyStorageKey)
+  if (legacy === null) return createInitialTripState(trip)
+
+  const migrated = parseTripState(legacy, trip)
+  storage.setItem(trip.storageKey, JSON.stringify(migrated))
+  return migrated
+}
+
+function read(trip: Trip): Loaded {
   try {
-    return { state: parseTripState(localStorage.getItem(KEY)), storageOk: true }
+    return { state: readTripState(trip, localStorage), storageOk: true }
   } catch {
-    return { state: createInitialTripState(), storageOk: false }
+    return { state: createInitialTripState(trip), storageOk: false }
   }
 }
 
-export function useTripState() {
-  const [loaded] = useState(read)
+export function useTripState(trip: Trip) {
+  const [loaded] = useState(() => read(trip))
   const [tripState, setTripState] = useState<TripState>(loaded.state)
   const [storageOk, setStorageOk] = useState(loaded.storageOk)
+  const key = trip.storageKey
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(tripState))
+      localStorage.setItem(key, JSON.stringify(tripState))
     } catch {
       setStorageOk(false)
     }
-  }, [tripState])
+  }, [key, tripState])
 
   useEffect(() => {
     const adoptStoredState = (event: StorageEvent) => {
-      if (event.storageArea === localStorage && event.key === KEY && event.newValue) {
-        setTripState(parseTripState(event.newValue))
+      if (event.storageArea === localStorage && event.key === key && event.newValue) {
+        setTripState(parseTripState(event.newValue, trip))
       }
     }
     window.addEventListener('storage', adoptStoredState)
     return () => window.removeEventListener('storage', adoptStoredState)
-  }, [])
+  }, [key, trip])
 
   const selectCurrentDay = useCallback((dayId: TripDayId) => {
     setTripState((state) => selectCurrentDayState(state, dayId))
@@ -247,9 +269,9 @@ export function useTripState() {
       dayId,
       activityId,
       variantId,
-      activities,
+      trip.activities,
     ))
-  }, [])
+  }, [trip])
 
   return {
     state: tripState,

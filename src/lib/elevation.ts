@@ -1,4 +1,4 @@
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import { number } from './format'
 import type { ElevationProfile } from '../data/types'
 

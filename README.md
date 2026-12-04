@@ -1,7 +1,12 @@
-# Pirineos sin bus
+# Escapadas · guías offline
 
-Guía de senderismo offline-first para cinco días con base en Benasque. Una sola
-vista, navegación por anclas, sin backend y sin cuentas.
+Guías de viaje offline-first, sin backend y sin cuentas. Hoy lleva dos viajes:
+
+- **Pirineos sin bus** (`?trip=pirineos-2026`, y la URL sin parámetro): cinco
+  días con base en Benasque.
+- **Jerte con Circe** (`?trip=jerte-2026`): puente del 4 al 8 de diciembre.
+
+Un `?trip=` desconocido también cae en Pirineos.
 
 ## Desarrollo
 
@@ -28,9 +33,20 @@ usar `preview` (o el Nginx real), no `dev`.
 
 ## El contenido
 
-Todo sale de `src/data/trip.ts`, tipado en `src/data/types.ts`. Los componentes
-no llevan texto propio: hasta las etiquetas de interfaz salen del objeto
-`labels` del mismo fichero.
+Cada viaje vive en `src/data/trips/<slug>/` y se registra en
+`src/data/trips/index.ts`. Aporta días, zonas cercanas, catálogo (con sus
+afinidades), bloques de info y claves de almacenamiento, tipado por `Trip` en
+`src/data/types.ts`. La UI, el ranking, los helpers de mapas y el service worker
+son comunes. Las etiquetas de interfaz están en `src/data/labels.ts`.
+
+- Pirineos: `content.ts` (base editorial), `benasqueRoutes.ts` (rutas locales),
+  `extraActivities.ts` e `index.ts`, que lo monta todo.
+- Jerte: `activities.ts`, `infoBlocks.ts` y `trip.ts`. Solo el mercado lleva
+  `event` (fecha y hora): el ranking nunca lo sugiere fuera de ese día.
+  `suggestedDayIds` marca una sugerencia sin obligar. `companion` separa los
+  avisos para el perro en correa, sin verificar y puede complicarse.
+- Los pines de inicio de ruta del Jerte salen del primer punto del GPX oficial
+  o de coordenadas publicadas. Donde no había, no hay pin.
 
 Los párrafos admiten un marcado en línea mínimo — `**negrita**`, `*cursiva*` y
 `` `código` `` — que resuelve `src/lib/markup.tsx`. No se interpreta HTML.
@@ -51,9 +67,16 @@ curva. Un punto nuevo en `trip.ts` entra solo en el deep link, en la lista de
 
 ## Estado que se guarda
 
-En `localStorage`, bajo `pirineos:estado:v1`: qué días están hechos y qué
-alternativa se ha elegido en cada uno. Son dos personas con un móvil, así que no
-hay sincronización ni identidades.
+En `localStorage`, una clave por viaje (`viaje:<slug>:estado:v1`): qué hay
+planeado cada día, qué está hecho y qué variante se ha elegido. El estado se
+valida contra el catálogo de su viaje, así que nada se mezcla.
+
+Migración: si `viaje:pirineos-2026:estado:v1` no existe y sí existe la antigua
+`pirineos:estado:v2`, se copia una vez. No se sobrescribe un estado ya guardado
+ni se borra la copia antigua. Jerte no lee la clave antigua.
+
+El manifest se llama «Escapadas». `start_url` y `scope` no cambian, así que la
+app instalada y su almacenamiento siguen siendo los mismos.
 
 ## Despliegue en Nginx
 

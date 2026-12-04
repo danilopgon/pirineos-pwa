@@ -1,9 +1,7 @@
-export type TripDayId = 'd1' | 'd2' | 'd3' | 'd4' | 'd5'
+/** Cada viaje define sus propios dias y zonas; el codigo compartido no los fija. */
+export type TripDayId = string
 export type ActivityId = string
-export type AreaId =
-  | 'benasque' | 'llanos-hospital' | 'estos' | 'cerler' | 'solano'
-  | 'ribagorza' | 'boi' | 'ainsa' | 'anisclo' | 'pineta'
-  | 'bielsa-chistau' | 'llauset'
+export type AreaId = string
 
 export type ActivityCategory =
   | 'montana' | 'paseo' | 'pueblos' | 'cultura' | 'agua' | 'relax'
@@ -60,7 +58,13 @@ export interface ElevationProfile {
 
 export interface TripDay {
   id: TripDayId
-  index: 1 | 2 | 3 | 4 | 5
+  index: number
+  /** Nombre en frase: "lunes 7". Sin el, "día N". */
+  name?: string
+  /** Texto del chip del selector. Sin el, el indice. */
+  chip?: string
+  /** Fecha ISO (AAAA-MM-DD). Solo los viajes con fechas cerradas. */
+  date?: string
 }
 
 export interface ActivitySection {
@@ -81,6 +85,21 @@ export interface ActivityVariant {
   note?: string
   route?: string[]
   places?: Place[]
+}
+
+/** Solo los eventos llevan fecha: el resto de fichas no obliga a ningun dia. */
+export interface ActivityEvent {
+  date: string
+  time?: string
+  where?: string
+}
+
+export type CompanionNoteKind = 'correa' | 'sin-verificar' | 'terreno'
+
+/** Avisos para ir con perro: separa la norma, lo no comprobado y lo que complica. */
+export interface CompanionNote {
+  kind: CompanionNoteKind
+  text: string
 }
 
 export interface ActivityAffinity {
@@ -114,6 +133,10 @@ export interface Activity {
   elevationProfile?: ElevationProfile
   variants?: ActivityVariant[]
   affinities?: ActivityAffinity[]
+  event?: ActivityEvent
+  /** Dias para los que la ficha es la sugerencia principal. No obliga. */
+  suggestedDayIds?: TripDayId[]
+  companion?: CompanionNote[]
 }
 
 export interface InfoCard {
@@ -166,18 +189,32 @@ export interface RankedSuggestion {
 
 export type SuggestionReason =
   | 'same-area' | 'nearby' | 'explicit-affinity' | 'low-effort'
-  | 'short' | 'easy-after' | 'afternoon-fit'
+  | 'short' | 'easy-after' | 'afternoon-fit' | 'suggested-day'
 
-export type NearbyAreas = Readonly<Record<AreaId, readonly AreaId[]>>
+export type NearbyAreas = Readonly<Record<AreaId, readonly AreaId[] | undefined>>
 
 export interface Trip {
+  /** Identificador estable en la URL (?trip=) y en la clave de progreso. */
+  slug: string
+  /** Nombre corto para el selector de la cabecera. */
+  name: string
+  documentTitle: string
+  /** Clave de localStorage aislada por viaje. */
+  storageKey: string
+  /** Clave antigua que se copia (sin borrarla) si la nueva no existe. */
+  legacyStorageKey?: string
   eyebrow: string
   title: string
   titleAccent: string
   intro: string
-  /** Origen de todas las rutas en coche. */
-  origin: string
+  /** Origen de las rutas en coche. Sin el, Google parte de la ubicacion actual. */
+  origin?: string
   days: TripDay[]
+  /** Catalogo completo, incluidas las actividades extra. */
   activities: Activity[]
   infoBlocks: InfoBlock[]
+  nearbyAreas: NearbyAreas
+  infoIntro?: string
+  /** Titulo de la seccion de avisos para el perro: "Con Circe". */
+  companionHeading?: string
 }

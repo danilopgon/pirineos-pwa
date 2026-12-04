@@ -1,18 +1,8 @@
-import { labels, trip } from '../data/trip'
-import type { Place } from '../data/types'
-import { allPlaceEntries, allPlaces, organicMapsUrl } from './links'
+import type { ReactNode } from 'react'
+import { labels } from '../data/labels'
+import type { Place, Trip } from '../data/types'
+import { allPlaceEntries, organicMapsUrl } from './links'
 import { fill, inline } from './markup'
-
-/** Todos los puntos del viaje, ya con el nombre que lleva el deep link. */
-export const tripPlaces = allPlaces(trip)
-
-/** Un unico om:// con los puntos concatenados. Abre sin conexion. */
-export const pointsUrl = organicMapsUrl(tripPlaces)
-
-export const pointsLabel = fill(labels.points.load, tripPlaces.length)
-
-/** Texto de trip.ts listo para pintar: cuenta de puntos + marcado en linea. */
-export const md = (text: string) => inline(fill(text, tripPlaces.length))
 
 export interface PlaceGroup {
   key: string
@@ -20,13 +10,31 @@ export interface PlaceGroup {
   items: { place: Place; label: string }[]
 }
 
-/** El indice explicito evita que un cambio de titulo vacie el mapa offline. */
-export const placeGroups: PlaceGroup[] = buildGroups()
+/** Lo que se deriva de los datos de un viaje: puntos, deep link y marcado. */
+export interface TripContent {
+  trip: Trip
+  /** Todos los puntos del viaje, ya con el nombre que lleva el deep link. */
+  places: Place[]
+  /** Un unico om:// con los puntos concatenados. Abre sin conexion. */
+  pointsUrl: string
+  pointsLabel: string
+  /** El indice explicito evita que un cambio de titulo vacie el mapa offline. */
+  placeGroups: PlaceGroup[]
+  /** Texto de datos listo para pintar: cuenta de puntos + marcado en linea. */
+  md: (text: string) => ReactNode[]
+}
 
-function buildGroups(): PlaceGroup[] {
+const cache = new WeakMap<Trip, TripContent>()
+
+export function tripContent(trip: Trip): TripContent {
+  const cached = cache.get(trip)
+  if (cached) return cached
+
+  const entries = allPlaceEntries(trip)
+  const places = entries.map(({ place }) => place)
   const groups = new Map<string, PlaceGroup>()
 
-  for (const entry of allPlaceEntries(trip)) {
+  for (const entry of entries) {
     const group = groups.get(entry.groupKey) ?? {
       key: entry.groupKey,
       heading: entry.groupHeading,
@@ -36,5 +44,14 @@ function buildGroups(): PlaceGroup[] {
     groups.set(entry.groupKey, group)
   }
 
-  return [...groups.values()]
+  const content: TripContent = {
+    trip,
+    places,
+    pointsUrl: organicMapsUrl(places),
+    pointsLabel: fill(labels.points.load, places.length),
+    placeGroups: [...groups.values()],
+    md: (text: string) => inline(fill(text, places.length)),
+  }
+  cache.set(trip, content)
+  return content
 }

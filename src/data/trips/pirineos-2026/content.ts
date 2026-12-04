@@ -1,4 +1,4 @@
-import type { Activity, InfoBlock, Trip } from './types'
+import type { Activity, InfoBlock } from '../../types'
 
 /** Fuente unica de contenido; los componentes no escriben texto editorial. */
 const activities: Activity[] = [
@@ -1061,7 +1061,11 @@ const infoBlocks: InfoBlock[] = [
   },
 ]
 
-export const trip: Trip = {
+/**
+ * Contenido editorial base de Pirineos. `benasqueRoutes.ts` lo amplia y
+ * `extraActivities.ts` suma el resto: el viaje final se monta en `index.ts`.
+ */
+export const trip = {
   eyebrow: 'Benasque · 5 días completos · agosto 2026',
   title: 'Pirineos',
   titleAccent: 'sin bus',
@@ -1077,184 +1081,3 @@ export const trip: Trip = {
   activities,
   infoBlocks,
 }
-
-/** Todo el texto de interfaz. Los componentes no escriben literales. */
-export const labels = {
-  stats: {
-    distance: 'Distancia',
-    ascent: 'Desnivel',
-    hours: 'Tiempo',
-    drive: 'Coche',
-    /** Para los datos sueltos que llegan sin etiqueta propia. */
-    other: 'Dato',
-  },
-  maps: {
-    needsSignal: 'Necesita cobertura',
-    routeTo: 'Ruta a',
-  },
-  theme: {
-    modes: {
-      auto: 'Auto',
-      light: 'Claro',
-      dark: 'Oscuro',
-    },
-    controlName: (current: string, next: string) => `Tema ${current}. Cambiar a ${next}`,
-    changed: (mode: string) => `Tema ${mode} activado`,
-  },
-  update: {
-    applied: 'La guía se ha actualizado. Seguís en la misma vista.',
-  },
-  profile: {
-    caption: 'perfil orientativo',
-    steepest: 'el tramo más duro sube',
-  },
-  suggestionReasons: {
-    'same-area': 'En la misma zona',
-    nearby: 'Queda cerca',
-    'explicit-affinity': 'Combinación recomendada',
-    'low-effort': 'Pide pocas piernas',
-    short: 'Plan corto',
-    'easy-after': 'Fácil de combinar',
-    'afternoon-fit': 'Cabe después',
-  },
-  today: {
-    heading: 'Hoy',
-    daySelector: 'Elegid el día que queréis preparar',
-    dayButton: (day: number) => `${day}, preparar el día ${day}`,
-    dayPlan: (day: number) => `Plan del día ${day}`,
-    plannedHeading: 'Lo que habéis añadido',
-    activityMeta: (area: string, duration: string) => `${area} · ${duration}`,
-    emptyHeading: 'Este día está libre',
-    emptyText: 'Explorad los planes y añadid el que os apetezca.',
-    explore: 'Ir a Explorar',
-    done: 'Hecho',
-    pending: 'Pendiente',
-    markDone: (title: string) => `Marcar ${title} como hecho`,
-    markPending: (title: string) => `Marcar ${title} como pendiente`,
-    remove: 'Quitar',
-    removeActivity: (title: string) => `Quitar ${title} de este día`,
-    variant: 'Variante',
-    chooseVariant: 'Elegid una variante',
-    variantFor: (title: string) => `Variante de ${title}`,
-    suggestionsHeading: '¿Queréis añadir algo más?',
-    suggestionFor: (title: string) => `Sugerencia: ${title}`,
-    noSuggestions: 'El día ya está completo o no hay más planes que encajen.',
-    showMoreSuggestions: 'Ver más sugerencias',
-    showFewerSuggestions: 'Ver menos sugerencias',
-    daySelectedAnnouncement: (day: number) => `Día ${day} seleccionado`,
-    addedAnnouncement: (title: string, day: number) => `${title} añadido al día ${day}`,
-    removedAnnouncement: (title: string, day: number) => `${title} quitado del día ${day}`,
-    undoRemove: 'Deshacer',
-    restoredAnnouncement: (title: string, day: number) => `${title} restaurado en el día ${day}`,
-    doneAnnouncement: (title: string) => `${title} marcado como hecho`,
-    pendingAnnouncement: (title: string) => `${title} marcado como pendiente`,
-    variantAnnouncement: (variant: string, title: string) => `Variante ${variant} elegida para ${title}`,
-    suggestionsExpandedAnnouncement: 'Se muestran todas las sugerencias',
-    suggestionsCollapsedAnnouncement: 'Se muestran solo las primeras sugerencias',
-  },
-  catalogue: {
-    heading: 'Explorar',
-    currentDay: (day: number) => `Día actual: ${day}`,
-    landmark: 'Catálogo de actividades',
-    filtersHeading: 'Filtrar actividades',
-    easyOnly: 'Solo planes fáciles o de poco esfuerzo',
-    noMatches: 'No hay actividades con estos filtros.',
-    quickFacts: 'Datos rápidos de la actividad',
-    added: (day: number) => `Añadida al día ${day}`,
-    add: (day: number) => `Añadir al día ${day}`,
-    remove: 'Quitar',
-    details: 'Ver detalle',
-    addActivity: (title: string, day: number) => `Añadir al día ${day}: ${title}`,
-    removeActivity: (title: string, day: number) => `Quitar ${title} del día ${day}`,
-    openActivity: (title: string) => `Ver detalle de ${title}`,
-    filters: {
-      all: 'Todo',
-      montana: 'Montaña',
-      paseo: 'Paseo',
-      pueblos: 'Pueblos',
-      cultura: 'Cultura',
-      agua: 'Agua',
-      relax: 'Relax',
-    },
-  },
-  activity: {
-    area: 'Zona',
-    category: 'Categoría',
-    effort: 'Esfuerzo',
-    duration: 'Duración',
-    combinabilityLabel: 'Cómo encaja',
-    categories: {
-      montana: 'Montaña',
-      paseo: 'Paseo',
-      pueblos: 'Pueblos',
-      cultura: 'Cultura',
-      agua: 'Agua',
-      relax: 'Relax',
-    },
-    efforts: {
-      'muy-bajo': 'Muy bajo',
-      bajo: 'Bajo',
-      medio: 'Medio',
-      alto: 'Alto',
-    },
-    durations: {
-      corta: 'Plan corto',
-      'media-jornada': 'Media jornada',
-      'dia-completo': 'Día completo',
-    },
-    combinability: {
-      facil: 'Fácil de combinar',
-      normal: 'Mejor como plan principal',
-      standalone: 'Ocupa el día entero',
-    },
-  },
-  detail: {
-    back: 'Cerrar',
-    closeActivity: (title: string) => `Cerrar el detalle de ${title}`,
-    stats: 'Datos de la actividad',
-    profile: 'Perfil de elevación',
-    access: 'Cómo llegar',
-    route: 'El recorrido',
-    places: 'Lugares y mapas',
-    driveHere: 'Ruta en coche',
-    variants: 'Variantes',
-    variantsFor: (title: string) => `Variantes de ${title}`,
-    chooseVariant: 'Elegir variante',
-    chosenVariant: 'Variante elegida',
-    addBeforeVariant: 'Añade la actividad para elegir una variante',
-    chooseVariantNamed: (title: string) => `Elegir la variante ${title}`,
-    chosenVariantNamed: (title: string) => `Variante elegida: ${title}`,
-    addBeforeVariantNamed: (title: string) => `Añade ${title} antes de elegir esta variante`,
-  },
-  offline: {
-    title: 'Sin conexión',
-    short: 'Organic Maps sigue disponible',
-  },
-  install: {
-    button: 'Instalar la guía',
-    ios: 'En iPhone no hay botón: pulsa **Compartir** en Safari y luego **Añadir a pantalla de inicio**.',
-    done: 'Ya está instalada. Ábrela desde el icono del móvil.',
-  },
-  points: {
-    load: 'Cargar los {n} puntos',
-    oneByOne: 'Abrir en Organic Maps',
-    batch: 'Los {n} puntos en Organic Maps',
-  },
-  info: {
-    heading: 'Info',
-    intro: 'Instalación, mapas, comida vegana y logística práctica para llevar el viaje preparado.',
-  },
-  nav: {
-    label: 'Navegación principal',
-    destinations: {
-      today: 'Hoy',
-      explore: 'Explorar',
-      info: 'Info',
-    },
-  },
-  storage: {
-    unavailable:
-      'Este navegador no deja guardar nada (modo privado o almacenamiento lleno). Lo que marques se perderá al cerrar la guía.',
-  },
-  skipToContent: 'Ir al contenido',
-} as const

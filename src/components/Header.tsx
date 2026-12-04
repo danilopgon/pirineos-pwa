@@ -1,4 +1,5 @@
-import { labels, trip } from '../data/trip'
+import { labels } from '../data/labels'
+import type { Trip } from '../data/types'
 import type { ThemeMode } from '../hooks/useTheme'
 
 /** Curvas de nivel de la cabecera. Decoracion, no dato. */
@@ -12,6 +13,9 @@ const CONTOURS = [
 ]
 
 interface HeaderProps {
+  trip: Trip
+  trips: readonly Trip[]
+  onChangeTrip: (slug: string) => void
   title?: string
   themeMode: ThemeMode
   themeAnnouncement: string
@@ -67,16 +71,50 @@ function ThemeControl({
   )
 }
 
-export function Header({ title, themeMode, themeAnnouncement, onCycleTheme }: HeaderProps) {
-  const themeControl = (
-    <ThemeControl mode={themeMode} announcement={themeAnnouncement} onCycle={onCycleTheme} />
+/** Selector nativo: en el movil abre la rueda del sistema y no ocupa sitio. */
+function TripSwitch({
+  trip,
+  trips,
+  onChange,
+}: {
+  trip: Trip
+  trips: readonly Trip[]
+  onChange: (slug: string) => void
+}) {
+  if (trips.length < 2) return null
+  return (
+    <label className="trip-switch">
+      <span className="visually-hidden">{labels.trips.label}</span>
+      <select value={trip.slug} onChange={(event) => onChange(event.target.value)}>
+        {trips.map((option) => (
+          <option value={option.slug} key={option.slug}>{option.name}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+export function Header({
+  trip,
+  trips,
+  onChangeTrip,
+  title,
+  themeMode,
+  themeAnnouncement,
+  onCycleTheme,
+}: HeaderProps) {
+  const controls = (
+    <div className="top-controls">
+      <TripSwitch trip={trip} trips={trips} onChange={onChangeTrip} />
+      <ThemeControl mode={themeMode} announcement={themeAnnouncement} onCycle={onCycleTheme} />
+    </div>
   )
   if (title) {
     return (
       <header className="top top--compact">
         <div className="top-in top-in--row">
           <h1>{title}</h1>
-          {themeControl}
+          {controls}
         </div>
       </header>
     )
@@ -91,7 +129,8 @@ export function Header({ title, themeMode, themeAnnouncement, onCycleTheme }: He
           ))}
         </g>
       </svg>
-      <div className="top-in top-in--home">
+      <div className="top-in">
+        <div className="top-bar">{controls}</div>
         <div>
           <span className="eyebrow">{trip.eyebrow}</span>
           <h1>
@@ -100,7 +139,6 @@ export function Header({ title, themeMode, themeAnnouncement, onCycleTheme }: He
           </h1>
           <p>{trip.intro}</p>
         </div>
-        {themeControl}
       </div>
     </header>
   )

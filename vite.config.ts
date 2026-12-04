@@ -11,9 +11,11 @@ export default defineConfig({
       // Los iconos ya entran por globPatterns; sin esto se precachean dos veces.
       includeManifestIcons: false,
       manifest: {
-        name: 'Pirineos sin bus · Benasque',
-        short_name: 'Pirineos',
-        description: 'Guía de 5 días de senderismo con base en Benasque, solo coche.',
+        // Nombre comun a todos los viajes. start_url y scope no cambian: es la
+        // misma app instalada y el mismo origen, asi que el progreso se conserva.
+        name: 'Escapadas · guías offline',
+        short_name: 'Escapadas',
+        description: 'Guías de viaje offline: Pirineos desde Benasque y el Valle del Jerte con Circe.',
         start_url: './',
         scope: './',
         display: 'standalone',

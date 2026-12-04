@@ -1,13 +1,11 @@
 import type { Activity, InfoBlock, Place, Trip } from '../data/types'
 
-/** Ruta en coche desde el origen del viaje hasta el punto. */
-export function drivingUrl(origin: string, place: Place): string {
-  const params = new URLSearchParams({
-    api: '1',
-    origin,
-    destination: `${place.lat},${place.lng}`,
-    travelmode: 'driving',
-  })
+/** Ruta en coche desde el origen del viaje (o la ubicacion actual) hasta el punto. */
+export function drivingUrl(origin: string | undefined, place: Place): string {
+  const params = new URLSearchParams({ api: '1' })
+  if (origin) params.set('origin', origin)
+  params.set('destination', `${place.lat},${place.lng}`)
+  params.set('travelmode', 'driving')
   return `https://www.google.com/maps/dir/?${params}`
 }
 

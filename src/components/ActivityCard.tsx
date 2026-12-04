@@ -1,13 +1,14 @@
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type { Activity, ActivityId } from '../data/types'
+import { eventText } from '../lib/days'
 import { StatsGrid } from './Stats'
 
 interface ActivityCardProps {
   activity: Activity
-  currentDayIndex: number
+  currentDayLabel: string
   headingLevel?: 'h3' | 'h4'
   isAdded: boolean
-  plannedDayIndexes?: readonly number[]
+  plannedDays?: readonly string[]
   onAdd: (activityId: ActivityId) => void
   onRemove: (activityId: ActivityId) => void
   onOpen: (activity: Activity) => void
@@ -15,17 +16,17 @@ interface ActivityCardProps {
 
 export function ActivityCard({
   activity,
-  currentDayIndex,
+  currentDayLabel,
   headingLevel = 'h3',
   isAdded,
-  plannedDayIndexes = [],
+  plannedDays = [],
   onAdd,
   onRemove,
   onOpen,
 }: ActivityCardProps) {
   const titleId = `activity-${activity.id}-title`
   const Heading = headingLevel
-  const isPlanned = plannedDayIndexes.length > 0
+  const isPlanned = plannedDays.length > 0
 
   return (
     <article
@@ -40,6 +41,11 @@ export function ActivityCard({
         <p>
           <span>{labels.activity.area}</span> {activity.areaLabel}
         </p>
+        {activity.event && (
+          <p className="activity-card__event">
+            <span>{labels.activity.event}</span> {eventText(activity.event)}
+          </p>
+        )}
       </header>
 
       <dl className="activity-card__facts" aria-label={labels.catalogue.quickFacts}>
@@ -63,9 +69,9 @@ export function ActivityCard({
 
       {activity.stats && <StatsGrid stats={activity.stats} />}
 
-      {plannedDayIndexes.map((dayIndex) => (
-        <p className="activity-card__added" key={dayIndex}>
-          {labels.catalogue.added(dayIndex)}
+      {plannedDays.map((day) => (
+        <p className="activity-card__added" key={day}>
+          {labels.catalogue.added(day)}
         </p>
       ))}
 
@@ -82,7 +88,7 @@ export function ActivityCard({
           <button
             type="button"
             className="btn"
-            aria-label={labels.catalogue.removeActivity(activity.title, currentDayIndex)}
+            aria-label={labels.catalogue.removeActivity(activity.title, currentDayLabel)}
             onClick={() => onRemove(activity.id)}
           >
             {labels.catalogue.remove}
@@ -91,10 +97,10 @@ export function ActivityCard({
           <button
             type="button"
             className="btn"
-            aria-label={labels.catalogue.addActivity(activity.title, currentDayIndex)}
+            aria-label={labels.catalogue.addActivity(activity.title, currentDayLabel)}
             onClick={() => onAdd(activity.id)}
           >
-            {labels.catalogue.add(currentDayIndex)}
+            {labels.catalogue.add(currentDayLabel)}
           </button>
         )}
       </div>

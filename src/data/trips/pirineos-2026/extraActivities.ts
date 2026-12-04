@@ -1,12 +1,11 @@
-import { trip } from './trip'
-import type { Activity } from './types'
+import type { Activity } from '../../types'
 
 /**
  * Actividades añadidas durante el viaje que no forman parte del contenido
- * original de trip.ts. Mantener aquí evita tocar el fichero editorial grande
+ * original de content.ts. Mantener aquí evita tocar el fichero editorial grande
  * para cambios pequeños y permite que el estado persistido las reconozca.
  */
-const extraActivities: Activity[] = [
+export const extraActivities: Activity[] = [
   {
     id: 'compras-descanso-benasque',
     title: 'Compras y descanso en Benasque',
@@ -32,5 +31,3 @@ const extraActivities: Activity[] = [
     ],
   },
 ]
-
-export const activities: readonly Activity[] = [...trip.activities, ...extraActivities]

@@ -19,14 +19,16 @@ registerSW({
 })
 
 export function checkForPwaUpdate() {
+  // Sin red, update() rechaza: no es un error, se reintenta en la siguiente visita.
+  const ignore = () => undefined
   if (registration) {
-    void registration.update()
+    registration.update().catch(ignore)
     return
   }
-  void navigator.serviceWorker?.getRegistration().then((currentRegistration) => {
+  navigator.serviceWorker?.getRegistration().then((currentRegistration) => {
     registration = currentRegistration
     return currentRegistration?.update()
-  })
+  }).catch(ignore)
 }
 
 export function consumeUpdatedFlag(): boolean {

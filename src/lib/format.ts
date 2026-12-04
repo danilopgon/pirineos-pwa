@@ -1,4 +1,4 @@
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type { Range, StatExtra, Stats } from '../data/types'
 
 // `useGrouping: always` porque en es-ES los millares de cuatro cifras van sin

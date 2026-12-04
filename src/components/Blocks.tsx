@@ -1,6 +1,6 @@
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type { InfoBlock, InfoCard, InfoSection } from '../data/types'
-import { md, placeGroups, pointsLabel, tripPlaces } from '../lib/content'
+import { useTripContent } from '../hooks/tripContext'
 import {
   Btns,
   Bullets,
@@ -26,11 +26,12 @@ export function InfoView({
   blocks: readonly InfoBlock[]
   install: InstallState
 }) {
+  const { trip } = useTripContent()
   return (
     <section className="info-view" aria-labelledby="info-heading">
       <header className="info-view__header">
         <h2 className="visually-hidden" id="info-heading">{labels.info.heading}</h2>
-        <p>{labels.info.intro}</p>
+        <p>{trip.infoIntro ?? labels.info.intro}</p>
       </header>
       {blocks.map((block) => (
         <article className="block" key={block.id} aria-labelledby={`info-${block.id}`}>
@@ -46,6 +47,7 @@ export function InfoView({
 }
 
 function SectionBody({ section, install }: { section: InfoSection; install: InstallState }) {
+  const { md, places, pointsLabel } = useTripContent()
   const hasRow = Boolean(section.links?.length || section.places?.length || section.widget === 'puntos')
 
   return (
@@ -61,7 +63,7 @@ function SectionBody({ section, install }: { section: InfoSection; install: Inst
           ))}
           {section.places?.length ? <OfflineMapButton places={section.places} /> : null}
           {section.widget === 'puntos' && (
-            <OfflineMapButton places={tripPlaces} label={pointsLabel} />
+            <OfflineMapButton places={places} label={pointsLabel} />
           )}
         </Btns>
       )}
@@ -89,6 +91,7 @@ function Install({ state }: { state: InstallState }) {
 
 /** Los grupos evitan una lista de botones sin contexto. */
 function PlacesByGroup() {
+  const { placeGroups } = useTripContent()
   return (
     <>
       {placeGroups.map((group) => (

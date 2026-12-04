@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef } from 'react'
-import { labels } from '../data/trip'
+import { labels } from '../data/labels'
 import type { Activity, ActivityId, Link, Place } from '../data/types'
+import { useTripContent } from '../hooks/tripContext'
+import { eventText } from '../lib/days'
 import { Profile } from './Profile'
 import { StatsGrid } from './Stats'
 import {
@@ -17,9 +19,9 @@ import {
 
 interface ActivityDetailProps {
   activity: Activity
-  currentDayIndex: number
+  currentDayLabel: string
   isAdded: boolean
-  plannedDayIndexes?: readonly number[]
+  plannedDays?: readonly string[]
   selectedVariantId?: string
   onAdd: (activityId: ActivityId) => void
   onRemove: (activityId: ActivityId) => void
@@ -51,11 +53,16 @@ function MapRow({ places = [], links, driveFirst = false }: MapRowProps) {
   )
 }
 
+function CompanionText({ text }: { text: string }) {
+  const { md } = useTripContent()
+  return <>{md(text)}</>
+}
+
 export function ActivityDetail({
   activity,
-  currentDayIndex,
+  currentDayLabel,
   isAdded,
-  plannedDayIndexes = [],
+  plannedDays = [],
   selectedVariantId,
   onAdd,
   onRemove,
@@ -65,6 +72,7 @@ export function ActivityDetail({
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
+  const { trip } = useTripContent()
   const hasAccess = Boolean(activity.access?.length || activity.accessLinks?.length)
   const accessPlaces = hasAccess ? activity.places?.slice(0, 1) : []
   const routePlaces = hasAccess ? activity.places?.slice(1) : activity.places
@@ -119,6 +127,11 @@ export function ActivityDetail({
           <p>
             <span>{labels.activity.area}</span> {activity.areaLabel}
           </p>
+          {activity.event && (
+            <p>
+              <span>{labels.activity.event}</span> {eventText(activity.event)}
+            </p>
+          )}
           {activity.lede && <p className="lede">{activity.lede}</p>}
           {activity.tags.length > 0 && (
             <ul className="tags">
@@ -151,7 +164,7 @@ export function ActivityDetail({
             <button
               type="button"
               className="btn"
-              aria-label={labels.catalogue.removeActivity(activity.title, currentDayIndex)}
+              aria-label={labels.catalogue.removeActivity(activity.title, currentDayLabel)}
               onClick={() => onRemove(activity.id)}
             >
               {labels.catalogue.remove}
@@ -160,16 +173,30 @@ export function ActivityDetail({
             <button
               type="button"
               className="btn"
-              aria-label={labels.catalogue.addActivity(activity.title, currentDayIndex)}
+              aria-label={labels.catalogue.addActivity(activity.title, currentDayLabel)}
               onClick={() => onAdd(activity.id)}
             >
-              {labels.catalogue.add(currentDayIndex)}
+              {labels.catalogue.add(currentDayLabel)}
             </button>
           )}
-          {plannedDayIndexes.map((dayIndex) => (
-            <p role="status" key={dayIndex}>{labels.catalogue.added(dayIndex)}</p>
+          {plannedDays.map((day) => (
+            <p role="status" key={day}>{labels.catalogue.added(day)}</p>
           ))}
         </div>
+
+        {activity.companion?.length ? (
+          <section className="activity-detail__companion">
+            <h3>{trip.companionHeading ?? labels.activity.companionHeading}</h3>
+            <ul>
+              {activity.companion.map((note, index) => (
+                <li data-kind={note.kind} key={index}>
+                  <strong>{labels.activity.companion[note.kind]}</strong>{' '}
+                  <CompanionText text={note.text} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {activity.stats && (
           <section aria-labelledby={`${titleId}-stats`}>
